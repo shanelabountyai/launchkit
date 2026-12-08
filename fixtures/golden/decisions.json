@@ -1,0 +1,423 @@
+{
+  "family": "decisions",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "GN-01",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "ready",
+        "decision": {
+          "outcome": "go"
+        }
+      },
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "id": "GN-02",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "ready",
+        "decision": {
+          "outcome": "go"
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "VOTES_MISSING",
+            "items": [
+              "comms"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "GN-03",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "no_go",
+            "reason": "claims not cleared"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "at_risk",
+        "decision": {
+          "outcome": "go"
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "NO_GO_VOTE_PRESENT",
+            "items": [
+              "legal"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "GN-04",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "no_go",
+            "reason": "claims not cleared"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "at_risk",
+        "decision": {
+          "outcome": "no_go",
+          "reason": "Legal holds the claims",
+          "new_launch_date": "2027-03-29"
+        }
+      },
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "id": "GN-05",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "not_ready",
+        "decision": {
+          "outcome": "go"
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "OVERRIDE_REASON_REQUIRED",
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "GN-06",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "not_ready",
+        "decision": {
+          "outcome": "go",
+          "override_reason": "Sponsor accepts the open trademark risk"
+        }
+      },
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "id": "GN-07",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go_with_conditions",
+            "reason": "QA defects open"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "ready",
+        "decision": {
+          "outcome": "conditional_go",
+          "conditions": [
+            {
+              "id": "c1",
+              "text": "Close QA defects",
+              "owner": "p.lucia",
+              "due": "2027-03-16"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "CONDITION_INVALID",
+            "items": [
+              "c1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "GN-08",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go_with_conditions",
+            "reason": "QA defects open"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "ready",
+        "decision": {
+          "outcome": "conditional_go",
+          "conditions": [
+            {
+              "id": "c1",
+              "text": "Close QA defects",
+              "owner": "p.lucia",
+              "due": "2027-03-14"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "codes": []
+      }
+    },
+    {
+      "id": "GN-09",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "no_go",
+            "reason": "claims not cleared"
+          },
+          "ops": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "not_ready",
+        "decision": {
+          "outcome": "go"
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "VOTES_MISSING",
+            "items": [
+              "comms"
+            ]
+          },
+          {
+            "code": "NO_GO_VOTE_PRESENT",
+            "items": [
+              "legal"
+            ]
+          },
+          {
+            "code": "OVERRIDE_REASON_REQUIRED",
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "GN-10",
+      "input": {
+        "template": "product-launch",
+        "launch_date": "2027-03-15",
+        "on": "2027-03-10",
+        "votes": {
+          "pmm": {
+            "vote": "go"
+          },
+          "web": {
+            "vote": "go"
+          },
+          "sales": {
+            "vote": "go"
+          },
+          "legal": {
+            "vote": "go"
+          },
+          "ops": {
+            "vote": "go"
+          },
+          "comms": {
+            "vote": "go"
+          }
+        },
+        "readiness_overall": "ready",
+        "decision": {
+          "outcome": "hold"
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "REASON_REQUIRED",
+            "items": []
+          }
+        ]
+      }
+    }
+  ]
+}

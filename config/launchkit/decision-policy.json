@@ -1,0 +1,7 @@
+{
+  "illustrative": true,
+  "note": "PRD section 11.1. Illustrative defaults.",
+  "require_all_votes": true,
+  "no_go_vote_blocks_go": true,
+  "override_reason_when_not_ready": true
+}

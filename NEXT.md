@@ -1,5 +1,60 @@
 # NEXT
 
+## ▶ 2026-12-08 (cloud, scheduled, unattended): Phase 1 built on `phase-1` (draft PR #2 → `kickoff`). Pure engines and golden fixtures. **Stopped at the Phase 1 gate. Not deployed.**
+
+**Built.** Under `src/lib/launch/` (13 files, imports only siblings and `zod`):
+
+- days and the dependency graph (Kahn order, cycle walk);
+- template validation (5 codes), gates, readiness (5 reasons, severities as data);
+- the schedule (float, critical path, late list) and the slip simulator;
+- decision checks (10 detail codes) and the lifecycle replay (6 result codes);
+- the fake assist with its template fallback.
+
+Supporting work:
+
+- `config/launchkit/`: 2 illustrative templates, plus the readiness, policy and assist files.
+- `fixtures/golden/`: 36 cases with a hashed manifest, committed before any engine code.
+- `scripts/launch/`: lint, eval, fixtures-check.
+- `tests/launch/`: 7 files.
+- 4 CI steps added to the `ci` job.
+
+**Reviews.** An independent code review found 2 must-fix items (repeated `seq`); both are fixed with regression tests (D-035). Of its 5 should-fixes, 3 were fixed and 2 recorded (D-036 to D-038).
+
+**Gate output, local (cloud session), `phase-1` head:**
+
+| Command | Exit | Printed |
+|---|---|---|
+| `npm run launch:eval` | 0 | `launch:eval: 36 cases, 36 match, 0 differ` (36 of 36 on the first run, before the review) |
+| `npm run launch:lint` | 0 | `launch:lint: 13 files under src/lib/launch, 0 problems` (negative control: 6 of 6 planted violations caught) |
+| `npm run fixtures:check` | 0 | `fixtures:check: 9 files, 0 problems` |
+| `npm run test:launch` | 0 | `Test Files 7 passed (7)`, `Tests 961 passed (961)`. This includes: 900 lifecycle-table cells; 500 acyclic and 500 cyclic generated graphs (seeds 20261208 and 20261209); 300 schedule properties; 20 shuffles. |
+| `npm run foundation:drift` | 0 | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
+| `npm run lint` | 0 | `✖ 1 problem (0 errors, 1 warning)` (the template's warning) |
+| `npm run typecheck` | 1 | 177 `error TS` lines, all in template files that import `@/generated/prisma/*`; none in `src/lib/launch`, `scripts/launch` or `tests/launch` |
+| `npm test` | 1 | `Test Files 39 failed \| 11 passed (50)`, `Tests 1056 passed (1056)`; the 39 need the generated client |
+| `npm run build` | 1 | `Module not found: Can't resolve '@/generated/prisma/client'` |
+| `npm run foundation:check-modules` | 1 | `Error: spawnSync rsync ENOENT` |
+
+**Gate output, CI:** in the PR #2 body (the run polls it before it ends).
+
+**Decided.** D-033 to D-040: Phase 1 was built in this run, and three rules came from the review. See `DECISIONS.md`.
+
+**Could not run here.** `prisma generate` (HTTP 403). Because of that: typecheck of the template, 39 template test
+files and the build. Also `check-modules` (no `rsync`). CI runs them.
+
+**Open.** Nothing blocks review. Phase 2 (`docs/launchkit/PHASE-2-PLAN.md`) touches migrations, so Shane merges it.
+It starts only after review.
+
+### You:
+
+- **You:** review `docs/launchkit/PRD.md` (At a glance; section 18, 14 decisions) and `PHASE-1-PLAN.md` (4 decisions),
+  then PR #2. Silence keeps every default (D-017 to D-030, D-032).
+- **You:** read D-034 to D-038. These are the rules the code added beyond the PRD; change any you disagree with.
+- **You:** add port **9500** (launchkit) to the port table in your `~/.claude/CLAUDE.md` (D-002).
+- **You:** pick the model for Phase 2 (plan recommends Opus) and merge #1 then #2, or let the merge loop do it if launchkit is on its list.
+
+---
+
 ## ▶ 2026-12-08 (cloud, scheduled, unattended): kickoff on `kickoff` (draft PR #1 → `main`). PRD, kit, Phase 0 clone, Phase 1 plan. **Not deployed.**
 
 Shane's go: chat 2026-12-07, about 7:35 PM CT. Start gate passed: launchkit was public with only a GitHub README on

@@ -1,0 +1,54 @@
+{
+  "key": "mini-launch",
+  "version": 1,
+  "kind": "product",
+  "illustrative": true,
+  "note": "Illustrative; used by the PRD's lifecycle examples (PRD section 5.3).",
+  "workstreams": [
+    {
+      "key": "pmm",
+      "name": "Product marketing"
+    },
+    {
+      "key": "legal",
+      "name": "Legal"
+    }
+  ],
+  "tasks": [
+    {
+      "key": "pmm.brief",
+      "workstream": "pmm",
+      "title": "Launch brief",
+      "duration_days": 3,
+      "due_offset_days": 5,
+      "critical": true,
+      "depends_on": []
+    },
+    {
+      "key": "legal.review",
+      "workstream": "legal",
+      "title": "Legal review",
+      "duration_days": 2,
+      "due_offset_days": 2,
+      "critical": true,
+      "depends_on": [
+        "pmm.brief"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "key": "g2",
+      "label": "T-2",
+      "offset_days": 2,
+      "criteria": [
+        {
+          "id": "g2.done",
+          "kind": "due_tasks_done",
+          "critical_only": false,
+          "workstreams": "all"
+        }
+      ]
+    }
+  ]
+}

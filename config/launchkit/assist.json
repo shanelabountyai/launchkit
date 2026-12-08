@@ -1,0 +1,10 @@
+{
+  "illustrative": true,
+  "note": "PRD section 14. Illustrative word list and limit.",
+  "max_chars": 600,
+  "forbidden_words": [
+    "ready",
+    "approved",
+    "guaranteed"
+  ]
+}

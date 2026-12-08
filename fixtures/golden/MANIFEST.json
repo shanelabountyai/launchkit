@@ -1,0 +1,14 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "assist.json": "205d59151d40ca7e9165568ee838c26bda212b0645f7e881d9e4b09db68f8804",
+    "decisions.json": "43711aa6aca53b5800b7def788a2c1dbec846fa83cae98d23209d353332eb098",
+    "gates.json": "383815266b6cd5954a531c508b797c50f575e05dc5967500bd354fb8c757d4f6",
+    "lifecycle.json": "4ef214fd4b5cb96c0192ce57fdc4a0c6fc894390eddb632cefb1a34f316ed390",
+    "readiness.json": "13c6d5cceb19ccc041b84c8f0348414e224e54b5659d97397415ffaeb37caf70",
+    "schedule.json": "eec68d3b4a1c81b75fe22149e99ac48452eee571b830c91da205919140c82eea",
+    "slip.json": "c399d7abf77c5039df676e41b9ac1323f8b153baddfa5b18c1c1129a89f2f748",
+    "snapshots.json": "572c0a7630ab40d229077ab24f27299b13c0d0f887fa9990eada10f179188d79",
+    "templates.json": "135b5f53a859a3c22e5aacab1764a5402129347b7c29c8e91d4f5524c25b4eda"
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "key": "product-launch",
+  "version": 1,
+  "kind": "product",
+  "illustrative": true,
+  "note": "Illustrative values chosen for the PRD's worked examples (PRD section 5.3). Not a benchmark or a recommendation.",
+  "workstreams": [
+    {
+      "key": "pmm",
+      "name": "Product marketing"
+    },
+    {
+      "key": "web",
+      "name": "Web"
+    },
+    {
+      "key": "sales",
+      "name": "Sales enablement"
+    },
+    {
+      "key": "legal",
+      "name": "Legal"
+    },
+    {
+      "key": "ops",
+      "name": "Ops"
+    },
+    {
+      "key": "comms",
+      "name": "Comms"
+    }
+  ],
+  "tasks": [
+    {
+      "key": "pmm.positioning",
+      "workstream": "pmm",
+      "title": "Positioning approved",
+      "duration_days": 10,
+      "due_offset_days": 30,
+      "critical": true,
+      "depends_on": []
+    },
+    {
+      "key": "pmm.messaging",
+      "workstream": "pmm",
+      "title": "Messaging house",
+      "duration_days": 7,
+      "due_offset_days": 24,
+      "critical": false,
+      "depends_on": [
+        "pmm.positioning"
+      ]
+    },
+    {
+      "key": "web.page_build",
+      "workstream": "web",
+      "title": "Product page built",
+      "duration_days": 10,
+      "due_offset_days": 14,
+      "critical": false,
+      "depends_on": [
+        "pmm.messaging"
+      ]
+    },
+    {
+      "key": "web.qa",
+      "workstream": "web",
+      "title": "Page QA",
+      "duration_days": 3,
+      "due_offset_days": 8,
+      "critical": true,
+      "depends_on": [
+        "web.page_build",
+        "legal.claims_review"
+      ]
+    },
+    {
+      "key": "sales.deck",
+      "workstream": "sales",
+      "title": "Sales deck",
+      "duration_days": 5,
+      "due_offset_days": 18,
+      "critical": false,
+      "depends_on": [
+        "pmm.messaging"
+      ]
+    },
+    {
+      "key": "sales.training",
+      "workstream": "sales",
+      "title": "Sales training",
+      "duration_days": 2,
+      "due_offset_days": 10,
+      "critical": false,
+      "depends_on": [
+        "sales.deck",
+        "legal.claims_review"
+      ]
+    },
+    {
+      "key": "legal.claims_review",
+      "workstream": "legal",
+      "title": "Claims review",
+      "duration_days": 5,
+      "due_offset_days": 18,
+      "critical": true,
+      "depends_on": [
+        "pmm.messaging"
+      ]
+    },
+    {
+      "key": "legal.trademark",
+      "workstream": "legal",
+      "title": "Trademark clearance",
+      "duration_days": 20,
+      "due_offset_days": 14,
+      "critical": true,
+      "depends_on": []
+    },
+    {
+      "key": "ops.sku_setup",
+      "workstream": "ops",
+      "title": "SKU set-up",
+      "duration_days": 15,
+      "due_offset_days": 21,
+      "critical": true,
+      "depends_on": []
+    },
+    {
+      "key": "ops.support_kb",
+      "workstream": "ops",
+      "title": "Support knowledge base",
+      "duration_days": 4,
+      "due_offset_days": 7,
+      "critical": false,
+      "depends_on": [
+        "legal.claims_review"
+      ]
+    },
+    {
+      "key": "comms.press_release",
+      "workstream": "comms",
+      "title": "Press release",
+      "duration_days": 4,
+      "due_offset_days": 10,
+      "critical": false,
+      "depends_on": [
+        "legal.claims_review"
+      ]
+    },
+    {
+      "key": "comms.media_briefing",
+      "workstream": "comms",
+      "title": "Media briefing",
+      "duration_days": 3,
+      "due_offset_days": 3,
+      "critical": false,
+      "depends_on": [
+        "comms.press_release"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "key": "t30",
+      "label": "T-30",
+      "offset_days": 30,
+      "criteria": [
+        {
+          "id": "t30.positioning",
+          "kind": "task_done",
+          "task": "pmm.positioning"
+        },
+        {
+          "id": "t30.raci",
+          "kind": "accountable_named",
+          "workstreams": "all"
+        }
+      ]
+    },
+    {
+      "key": "t14",
+      "label": "T-14",
+      "offset_days": 14,
+      "criteria": [
+        {
+          "id": "t14.critical",
+          "kind": "due_tasks_done",
+          "critical_only": true,
+          "workstreams": "all"
+        }
+      ]
+    },
+    {
+      "key": "t7",
+      "label": "T-7",
+      "offset_days": 7,
+      "criteria": [
+        {
+          "id": "t7.all_due",
+          "kind": "due_tasks_done",
+          "critical_only": false,
+          "workstreams": "all"
+        }
+      ]
+    },
+    {
+      "key": "t0",
+      "label": "Launch day",
+      "offset_days": 0,
+      "criteria": [
+        {
+          "id": "t0.all_due",
+          "kind": "due_tasks_done",
+          "critical_only": false,
+          "workstreams": "all"
+        }
+      ]
+    }
+  ]
+}

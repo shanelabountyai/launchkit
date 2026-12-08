@@ -1,0 +1,11 @@
+{
+  "illustrative": true,
+  "note": "Severity per reason code (PRD section 6.3). Illustrative defaults.",
+  "severity": {
+    "MISSING_ACCOUNTABLE": "not_ready",
+    "OVERDUE_CRITICAL": "not_ready",
+    "BLOCKED_DEPENDENCY": "at_risk",
+    "UNMET_GATE_CRITERION": "not_ready",
+    "OVERDUE_TASK": "at_risk"
+  }
+}

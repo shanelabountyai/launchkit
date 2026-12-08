@@ -1,0 +1,200 @@
+{
+  "family": "schedule",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "CP-01",
+      "input": {
+        "snapshot": "PLAN",
+        "mode": "plan"
+      },
+      "expect": {
+        "earliest_launch": "2027-03-03",
+        "slack_days": 12,
+        "launch_must_move_days": 0,
+        "late": [],
+        "tasks": {
+          "legal.trademark": {
+            "start": "2027-02-01",
+            "ready_on": "2027-02-21"
+          },
+          "ops.sku_setup": {
+            "start": "2027-02-01",
+            "ready_on": "2027-02-16"
+          },
+          "pmm.positioning": {
+            "start": "2027-02-01",
+            "ready_on": "2027-02-11"
+          },
+          "pmm.messaging": {
+            "start": "2027-02-11",
+            "ready_on": "2027-02-18"
+          },
+          "legal.claims_review": {
+            "start": "2027-02-18",
+            "ready_on": "2027-02-23"
+          },
+          "comms.press_release": {
+            "start": "2027-02-23",
+            "ready_on": "2027-02-27"
+          },
+          "comms.media_briefing": {
+            "start": "2027-02-27",
+            "ready_on": "2027-03-02"
+          },
+          "ops.support_kb": {
+            "start": "2027-02-23",
+            "ready_on": "2027-02-27"
+          },
+          "sales.deck": {
+            "start": "2027-02-18",
+            "ready_on": "2027-02-23"
+          },
+          "sales.training": {
+            "start": "2027-02-23",
+            "ready_on": "2027-02-25"
+          },
+          "web.page_build": {
+            "start": "2027-02-18",
+            "ready_on": "2027-02-28"
+          },
+          "web.qa": {
+            "start": "2027-02-28",
+            "ready_on": "2027-03-03"
+          }
+        }
+      }
+    },
+    {
+      "id": "CP-02",
+      "input": {
+        "snapshot": "PLAN",
+        "mode": "plan"
+      },
+      "expect": {
+        "critical_path": [
+          "pmm.positioning",
+          "pmm.messaging",
+          "web.page_build",
+          "web.qa"
+        ],
+        "tasks": {
+          "web.qa": {
+            "float_days": 12
+          },
+          "comms.media_briefing": {
+            "float_days": 13
+          },
+          "comms.press_release": {
+            "float_days": 13
+          },
+          "ops.support_kb": {
+            "float_days": 16
+          },
+          "sales.training": {
+            "float_days": 18
+          },
+          "sales.deck": {
+            "float_days": 18
+          },
+          "web.page_build": {
+            "float_days": 12
+          },
+          "legal.claims_review": {
+            "float_days": 13
+          },
+          "pmm.messaging": {
+            "float_days": 12
+          },
+          "pmm.positioning": {
+            "float_days": 12
+          },
+          "ops.sku_setup": {
+            "float_days": 27
+          },
+          "legal.trademark": {
+            "float_days": 22
+          }
+        }
+      }
+    },
+    {
+      "id": "CP-03",
+      "input": {
+        "snapshot": "S1",
+        "mode": "as_of",
+        "today": "2027-02-26"
+      },
+      "expect": {
+        "earliest_launch": "2027-03-07",
+        "slack_days": 8,
+        "critical_path": [
+          "legal.claims_review",
+          "comms.press_release",
+          "comms.media_briefing"
+        ],
+        "late": [
+          {
+            "task": "legal.claims_review",
+            "late_days": 2
+          }
+        ],
+        "tasks": {
+          "legal.trademark": {
+            "start": "2027-02-26",
+            "ready_on": "2027-03-01",
+            "float_days": 14
+          },
+          "legal.claims_review": {
+            "start": "2027-02-26",
+            "ready_on": "2027-02-28",
+            "float_days": 8
+          },
+          "comms.press_release": {
+            "start": "2027-02-28",
+            "ready_on": "2027-03-04",
+            "float_days": 8
+          },
+          "comms.media_briefing": {
+            "start": "2027-03-04",
+            "ready_on": "2027-03-07",
+            "float_days": 8
+          },
+          "ops.support_kb": {
+            "start": "2027-02-28",
+            "ready_on": "2027-03-04",
+            "float_days": 11
+          },
+          "sales.training": {
+            "start": "2027-02-28",
+            "ready_on": "2027-03-02",
+            "float_days": 13
+          },
+          "web.page_build": {
+            "start": "2027-02-26",
+            "ready_on": "2027-03-02",
+            "float_days": 10
+          },
+          "web.qa": {
+            "start": "2027-03-02",
+            "ready_on": "2027-03-05",
+            "float_days": 10
+          },
+          "pmm.positioning": {
+            "ready_on": "2027-02-13"
+          },
+          "pmm.messaging": {
+            "ready_on": "2027-02-21"
+          },
+          "sales.deck": {
+            "ready_on": "2027-02-25"
+          },
+          "ops.sku_setup": {
+            "ready_on": "2027-02-16"
+          }
+        }
+      }
+    }
+  ]
+}

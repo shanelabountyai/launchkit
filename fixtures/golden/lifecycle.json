@@ -1,0 +1,549 @@
+{
+  "family": "lifecycle",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "LC-01",
+      "input": {
+        "template_ref": "mini-launch",
+        "events": [
+          {
+            "seq": 1,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "create",
+            "payload": {
+              "name": "Tindle 2 pilot",
+              "kind": "product",
+              "launch_date": "2027-04-12",
+              "sponsor": "p.odile",
+              "approver": "p.wen"
+            }
+          },
+          {
+            "seq": 2,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "open_readiness",
+            "payload": {}
+          },
+          {
+            "seq": 3,
+            "on": "2027-03-01",
+            "actor": "p.wen",
+            "type": "submit_plan",
+            "payload": {}
+          },
+          {
+            "seq": 4,
+            "on": "2027-03-02",
+            "actor": "p.imani",
+            "type": "submit_plan",
+            "payload": {}
+          },
+          {
+            "seq": 5,
+            "on": "2027-03-02",
+            "actor": "p.imani",
+            "type": "set_raci",
+            "payload": {
+              "workstream": "pmm",
+              "role": "A",
+              "people": [
+                "p.bram"
+              ]
+            }
+          },
+          {
+            "seq": 6,
+            "on": "2027-03-03",
+            "actor": "p.imani",
+            "type": "open_readiness",
+            "payload": {}
+          },
+          {
+            "seq": 7,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "set_raci",
+            "payload": {
+              "workstream": "legal",
+              "role": "A",
+              "people": [
+                "p.ines"
+              ]
+            }
+          },
+          {
+            "seq": 8,
+            "on": "2027-03-03",
+            "actor": "p.imani",
+            "type": "set_raci",
+            "payload": {
+              "workstream": "legal",
+              "role": "A",
+              "people": [
+                "p.ines"
+              ]
+            }
+          },
+          {
+            "seq": 9,
+            "on": "2027-03-03",
+            "actor": "p.imani",
+            "type": "open_readiness",
+            "payload": {}
+          },
+          {
+            "seq": 10,
+            "on": "2027-03-04",
+            "actor": "p.ines",
+            "type": "update_task",
+            "payload": {
+              "task": "pmm.brief",
+              "status": "done"
+            }
+          },
+          {
+            "seq": 11,
+            "on": "2027-03-04",
+            "actor": "p.bram",
+            "type": "update_task",
+            "payload": {
+              "task": "pmm.brief",
+              "status": "in_progress"
+            }
+          },
+          {
+            "seq": 12,
+            "on": "2027-04-06",
+            "actor": "p.bram",
+            "type": "update_task",
+            "payload": {
+              "task": "pmm.brief",
+              "status": "done"
+            }
+          },
+          {
+            "seq": 13,
+            "on": "2027-04-08",
+            "actor": "p.imani",
+            "type": "open_decision",
+            "payload": {}
+          },
+          {
+            "seq": 14,
+            "on": "2027-04-08",
+            "actor": "p.bram",
+            "type": "vote",
+            "payload": {
+              "workstream": "pmm",
+              "vote": "go"
+            }
+          },
+          {
+            "seq": 15,
+            "on": "2027-04-08",
+            "actor": "p.wen",
+            "type": "decide",
+            "payload": {
+              "outcome": "go"
+            }
+          },
+          {
+            "seq": 16,
+            "on": "2027-04-08",
+            "actor": "p.ines",
+            "type": "vote",
+            "payload": {
+              "workstream": "legal",
+              "vote": "go_with_conditions",
+              "reason": "review not finished"
+            }
+          },
+          {
+            "seq": 17,
+            "on": "2027-04-08",
+            "actor": "p.wen",
+            "type": "decide",
+            "payload": {
+              "outcome": "go"
+            }
+          },
+          {
+            "seq": 18,
+            "on": "2027-04-08",
+            "actor": "p.wen",
+            "type": "decide",
+            "payload": {
+              "outcome": "conditional_go",
+              "conditions": [
+                {
+                  "id": "c1",
+                  "text": "Legal review done before launch",
+                  "owner": "p.ines",
+                  "due": "2027-04-11"
+                }
+              ]
+            }
+          },
+          {
+            "seq": 19,
+            "on": "2027-04-09",
+            "actor": "p.ines",
+            "type": "update_task",
+            "payload": {
+              "task": "legal.review",
+              "status": "done"
+            }
+          },
+          {
+            "seq": 20,
+            "on": "2027-04-11",
+            "actor": "p.imani",
+            "type": "mark_launched",
+            "payload": {}
+          },
+          {
+            "seq": 21,
+            "on": "2027-04-12",
+            "actor": "p.imani",
+            "type": "mark_launched",
+            "payload": {}
+          },
+          {
+            "seq": 22,
+            "on": "2027-04-13",
+            "actor": "p.imani",
+            "type": "close",
+            "payload": {}
+          },
+          {
+            "seq": 23,
+            "on": "2027-04-13",
+            "actor": "p.ines",
+            "type": "meet_condition",
+            "payload": {
+              "condition": "c1"
+            }
+          },
+          {
+            "seq": 24,
+            "on": "2027-04-13",
+            "actor": "p.imani",
+            "type": "close",
+            "payload": {}
+          },
+          {
+            "seq": 25,
+            "on": "2027-04-14",
+            "actor": "p.ines",
+            "type": "update_task",
+            "payload": {
+              "task": "legal.review",
+              "status": "in_progress"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "OK",
+          "INVALID_TRANSITION",
+          "NOT_PERMITTED",
+          "OK",
+          "OK",
+          "PRECONDITION_FAILED",
+          "OUT_OF_ORDER",
+          "OK",
+          "OK",
+          "NOT_PERMITTED",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "PRECONDITION_FAILED",
+          "OK",
+          "PRECONDITION_FAILED",
+          "OK",
+          "OK",
+          "PRECONDITION_FAILED",
+          "OK",
+          "PRECONDITION_FAILED",
+          "OK",
+          "OK",
+          "INVALID_TRANSITION"
+        ],
+        "ok_count": 15,
+        "refused_count": 10,
+        "details": {
+          "6": [
+            {
+              "code": "MISSING_ACCOUNTABLE",
+              "items": [
+                "legal"
+              ]
+            }
+          ],
+          "15": [
+            {
+              "code": "VOTES_MISSING",
+              "items": [
+                "legal"
+              ]
+            }
+          ],
+          "17": [
+            {
+              "code": "CONDITIONS_REQUIRED",
+              "items": []
+            }
+          ],
+          "20": [
+            {
+              "code": "BEFORE_LAUNCH_DATE",
+              "items": []
+            }
+          ],
+          "22": [
+            {
+              "code": "CONDITIONS_OPEN",
+              "items": [
+                "c1"
+              ]
+            }
+          ]
+        },
+        "final": {
+          "state": "closed",
+          "launch_date": "2027-04-12",
+          "decision": {
+            "outcome": "conditional_go",
+            "on": "2027-04-08",
+            "readiness": "ready"
+          },
+          "conditions": {
+            "c1": {
+              "met_on": "2027-04-13"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "LC-02",
+      "input": {
+        "template_ref": "mini-launch",
+        "events": [
+          {
+            "seq": 1,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "create",
+            "payload": {
+              "name": "Tindle 2 regional",
+              "kind": "campaign",
+              "launch_date": "2027-04-12",
+              "sponsor": "p.odile",
+              "approver": "p.wen"
+            }
+          },
+          {
+            "seq": 2,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "submit_plan",
+            "payload": {}
+          },
+          {
+            "seq": 3,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "set_raci",
+            "payload": {
+              "workstream": "pmm",
+              "role": "A",
+              "people": [
+                "p.bram"
+              ]
+            }
+          },
+          {
+            "seq": 4,
+            "on": "2027-03-01",
+            "actor": "p.imani",
+            "type": "set_raci",
+            "payload": {
+              "workstream": "legal",
+              "role": "A",
+              "people": [
+                "p.ines"
+              ]
+            }
+          },
+          {
+            "seq": 5,
+            "on": "2027-03-02",
+            "actor": "p.imani",
+            "type": "open_readiness",
+            "payload": {}
+          },
+          {
+            "seq": 6,
+            "on": "2027-03-05",
+            "actor": "p.odile",
+            "type": "hold",
+            "payload": {
+              "reason": "budget review"
+            }
+          },
+          {
+            "seq": 7,
+            "on": "2027-03-06",
+            "actor": "p.odile",
+            "type": "hold",
+            "payload": {
+              "reason": "again"
+            }
+          },
+          {
+            "seq": 8,
+            "on": "2027-03-09",
+            "actor": "p.imani",
+            "type": "move_launch_date",
+            "payload": {
+              "new_date": "2027-03-08"
+            }
+          },
+          {
+            "seq": 9,
+            "on": "2027-03-09",
+            "actor": "p.imani",
+            "type": "move_launch_date",
+            "payload": {
+              "new_date": "2027-04-26"
+            }
+          },
+          {
+            "seq": 10,
+            "on": "2027-03-10",
+            "actor": "p.bram",
+            "type": "resume",
+            "payload": {}
+          },
+          {
+            "seq": 11,
+            "on": "2027-03-10",
+            "actor": "p.odile",
+            "type": "resume",
+            "payload": {}
+          },
+          {
+            "seq": 12,
+            "on": "2027-04-19",
+            "actor": "p.imani",
+            "type": "open_decision",
+            "payload": {}
+          },
+          {
+            "seq": 13,
+            "on": "2027-04-19",
+            "actor": "p.ines",
+            "type": "vote",
+            "payload": {
+              "workstream": "legal",
+              "vote": "no_go",
+              "reason": "claims unverified"
+            }
+          },
+          {
+            "seq": 14,
+            "on": "2027-04-19",
+            "actor": "p.wen",
+            "type": "decide",
+            "payload": {
+              "outcome": "no_go",
+              "reason": "legal holds",
+              "new_launch_date": "2027-04-19"
+            }
+          },
+          {
+            "seq": 15,
+            "on": "2027-04-19",
+            "actor": "p.wen",
+            "type": "decide",
+            "payload": {
+              "outcome": "no_go",
+              "reason": "legal holds",
+              "new_launch_date": "2027-05-10"
+            }
+          },
+          {
+            "seq": 16,
+            "on": "2027-04-20",
+            "actor": "p.imani",
+            "type": "cancel",
+            "payload": {
+              "reason": "market change"
+            }
+          },
+          {
+            "seq": 17,
+            "on": "2027-04-20",
+            "actor": "p.odile",
+            "type": "cancel",
+            "payload": {
+              "reason": "market change"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "INVALID_TRANSITION",
+          "PRECONDITION_FAILED",
+          "OK",
+          "NOT_PERMITTED",
+          "OK",
+          "OK",
+          "OK",
+          "PRECONDITION_FAILED",
+          "OK",
+          "NOT_PERMITTED",
+          "OK"
+        ],
+        "ok_count": 12,
+        "refused_count": 5,
+        "details": {
+          "8": [
+            {
+              "code": "NEW_DATE_INVALID",
+              "items": []
+            }
+          ],
+          "14": [
+            {
+              "code": "NEW_DATE_INVALID",
+              "items": []
+            }
+          ]
+        },
+        "final": {
+          "state": "cancelled",
+          "launch_date": "2027-05-10",
+          "decision": {
+            "outcome": "no_go",
+            "on": "2027-04-19"
+          }
+        }
+      }
+    }
+  ]
+}
