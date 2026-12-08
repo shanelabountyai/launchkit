@@ -1,0 +1,84 @@
+{
+  "family": "gates",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "GT-01",
+      "input": {
+        "snapshot": "S1",
+        "today": "2027-02-26",
+        "gate": "t30"
+      },
+      "expect": {
+        "date": "2027-02-13",
+        "status": "unmet",
+        "criteria": {
+          "t30.positioning": {
+            "status": "met"
+          },
+          "t30.raci": {
+            "status": "unmet",
+            "attributed": [
+              "comms"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "GT-02",
+      "input": {
+        "snapshot": "S1",
+        "today": "2027-02-26",
+        "gate": "t14"
+      },
+      "expect": {
+        "date": "2027-03-01",
+        "status": "upcoming",
+        "criteria": {
+          "t14.critical": {
+            "status": "pending"
+          }
+        }
+      }
+    },
+    {
+      "id": "GT-03",
+      "input": {
+        "snapshot": "S3",
+        "today": "2027-03-02",
+        "gate": "t14"
+      },
+      "expect": {
+        "date": "2027-03-01",
+        "status": "met_late",
+        "criteria": {
+          "t14.critical": {
+            "status": "met_late"
+          }
+        }
+      }
+    },
+    {
+      "id": "GT-04",
+      "input": {
+        "snapshot": "S2",
+        "today": "2027-02-26",
+        "gate": "t30"
+      },
+      "expect": {
+        "date": "2027-02-13",
+        "status": "met",
+        "criteria": {
+          "t30.positioning": {
+            "status": "met"
+          },
+          "t30.raci": {
+            "status": "met"
+          }
+        }
+      }
+    }
+  ]
+}

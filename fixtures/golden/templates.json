@@ -1,0 +1,303 @@
+{
+  "family": "templates",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "TM-01",
+      "input": {
+        "template_ref": "product-launch"
+      },
+      "expect": {
+        "codes": [],
+        "order": [
+          "legal.trademark",
+          "ops.sku_setup",
+          "pmm.positioning",
+          "pmm.messaging",
+          "legal.claims_review",
+          "comms.press_release",
+          "comms.media_briefing",
+          "ops.support_kb",
+          "sales.deck",
+          "sales.training",
+          "web.page_build",
+          "web.qa"
+        ]
+      }
+    },
+    {
+      "id": "TM-02",
+      "input": {
+        "template": {
+          "key": "tm02",
+          "version": 1,
+          "kind": "product",
+          "workstreams": [
+            {
+              "key": "pmm",
+              "name": "PMM"
+            }
+          ],
+          "tasks": [
+            {
+              "key": "x",
+              "workstream": "pmm",
+              "title": "x",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "z"
+              ]
+            },
+            {
+              "key": "y",
+              "workstream": "pmm",
+              "title": "y",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "x"
+              ]
+            },
+            {
+              "key": "z",
+              "workstream": "pmm",
+              "title": "z",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "y"
+              ]
+            }
+          ],
+          "gates": []
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "CYCLE",
+            "items": [
+              "x",
+              "z",
+              "y",
+              "x"
+            ]
+          }
+        ],
+        "message": "x depends on z depends on y depends on x"
+      }
+    },
+    {
+      "id": "TM-03",
+      "input": {
+        "template": {
+          "key": "tm03",
+          "version": 1,
+          "kind": "product",
+          "workstreams": [
+            {
+              "key": "pmm",
+              "name": "PMM"
+            }
+          ],
+          "tasks": [
+            {
+              "key": "x",
+              "workstream": "pmm",
+              "title": "x",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "z"
+              ]
+            },
+            {
+              "key": "y",
+              "workstream": "pmm",
+              "title": "y",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "x"
+              ]
+            },
+            {
+              "key": "z",
+              "workstream": "pmm",
+              "title": "z",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "y"
+              ]
+            },
+            {
+              "key": "w",
+              "workstream": "pmm",
+              "title": "w",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "x"
+              ]
+            }
+          ],
+          "gates": []
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "CYCLE",
+            "items": [
+              "x",
+              "z",
+              "y",
+              "x"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TM-04",
+      "input": {
+        "template": {
+          "key": "tm04",
+          "version": 1,
+          "kind": "product",
+          "workstreams": [
+            {
+              "key": "pmm",
+              "name": "PMM"
+            }
+          ],
+          "tasks": [
+            {
+              "key": "a",
+              "workstream": "pmm",
+              "title": "a",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "a"
+              ]
+            }
+          ],
+          "gates": []
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "CYCLE",
+            "items": [
+              "a",
+              "a"
+            ]
+          }
+        ],
+        "message": "a depends on a"
+      }
+    },
+    {
+      "id": "TM-05",
+      "input": {
+        "template": {
+          "key": "tm05",
+          "version": 1,
+          "kind": "product",
+          "workstreams": [
+            {
+              "key": "pmm",
+              "name": "PMM"
+            }
+          ],
+          "tasks": [
+            {
+              "key": "p1",
+              "workstream": "pmm",
+              "title": "p1",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": []
+            },
+            {
+              "key": "p1",
+              "workstream": "pmm",
+              "title": "p1 again",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": []
+            },
+            {
+              "key": "p2",
+              "workstream": "brand",
+              "title": "p2",
+              "duration_days": 1,
+              "due_offset_days": 1,
+              "critical": false,
+              "depends_on": [
+                "p9"
+              ]
+            }
+          ],
+          "gates": [
+            {
+              "key": "g1",
+              "label": "G1",
+              "offset_days": 7,
+              "criteria": []
+            },
+            {
+              "key": "g2",
+              "label": "G2",
+              "offset_days": 7,
+              "criteria": []
+            }
+          ]
+        }
+      },
+      "expect": {
+        "codes": [
+          {
+            "code": "DUPLICATE_KEY",
+            "items": [
+              "p1"
+            ]
+          },
+          {
+            "code": "UNKNOWN_WORKSTREAM",
+            "items": [
+              "p2:brand"
+            ]
+          },
+          {
+            "code": "UNKNOWN_TASK",
+            "items": [
+              "p2:p9"
+            ]
+          },
+          {
+            "code": "DUPLICATE_GATE_OFFSET",
+            "items": [
+              "7"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

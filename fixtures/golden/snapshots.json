@@ -1,0 +1,359 @@
+{
+  "family": "snapshots",
+  "source": "docs/launchkit/PRD.md sections 6.4 and 9.3",
+  "snapshots": {
+    "S1": {
+      "template": "product-launch",
+      "launch_date": "2027-03-15",
+      "plan_start": "2027-02-01",
+      "raci": {
+        "pmm": {
+          "R": [],
+          "A": [
+            "p.bram"
+          ],
+          "C": [],
+          "I": []
+        },
+        "web": {
+          "R": [],
+          "A": [
+            "p.lucia"
+          ],
+          "C": [],
+          "I": []
+        },
+        "sales": {
+          "R": [],
+          "A": [
+            "p.dev"
+          ],
+          "C": [],
+          "I": []
+        },
+        "legal": {
+          "R": [],
+          "A": [
+            "p.ines"
+          ],
+          "C": [],
+          "I": []
+        },
+        "ops": {
+          "R": [],
+          "A": [
+            "p.kofi"
+          ],
+          "C": [],
+          "I": []
+        },
+        "comms": {
+          "R": [
+            "p.mara"
+          ],
+          "A": [],
+          "C": [],
+          "I": []
+        }
+      },
+      "tasks": {
+        "pmm.positioning": {
+          "status": "done",
+          "done_on": "2027-02-12"
+        },
+        "pmm.messaging": {
+          "status": "done",
+          "done_on": "2027-02-20"
+        },
+        "legal.claims_review": {
+          "status": "in_progress",
+          "remaining_days": 2
+        },
+        "web.page_build": {
+          "status": "in_progress",
+          "remaining_days": 4
+        },
+        "web.qa": {
+          "status": "not_started"
+        },
+        "sales.deck": {
+          "status": "done",
+          "done_on": "2027-02-24"
+        },
+        "sales.training": {
+          "status": "not_started"
+        },
+        "ops.sku_setup": {
+          "status": "done",
+          "done_on": "2027-02-15"
+        },
+        "ops.support_kb": {
+          "status": "not_started"
+        },
+        "comms.press_release": {
+          "status": "blocked"
+        },
+        "comms.media_briefing": {
+          "status": "not_started"
+        },
+        "legal.trademark": {
+          "status": "in_progress",
+          "remaining_days": 3
+        }
+      }
+    },
+    "S2": {
+      "template": "product-launch",
+      "launch_date": "2027-03-15",
+      "plan_start": "2027-02-01",
+      "raci": {
+        "pmm": {
+          "R": [],
+          "A": [
+            "p.bram"
+          ],
+          "C": [],
+          "I": []
+        },
+        "web": {
+          "R": [],
+          "A": [
+            "p.lucia"
+          ],
+          "C": [],
+          "I": []
+        },
+        "sales": {
+          "R": [],
+          "A": [
+            "p.dev"
+          ],
+          "C": [],
+          "I": []
+        },
+        "legal": {
+          "R": [],
+          "A": [
+            "p.ines"
+          ],
+          "C": [],
+          "I": []
+        },
+        "ops": {
+          "R": [],
+          "A": [
+            "p.kofi"
+          ],
+          "C": [],
+          "I": []
+        },
+        "comms": {
+          "R": [],
+          "A": [
+            "p.mara"
+          ],
+          "C": [],
+          "I": []
+        }
+      },
+      "tasks": {
+        "pmm.positioning": {
+          "status": "done",
+          "done_on": "2027-02-12"
+        },
+        "pmm.messaging": {
+          "status": "done",
+          "done_on": "2027-02-18"
+        },
+        "legal.claims_review": {
+          "status": "done",
+          "done_on": "2027-02-24"
+        },
+        "sales.deck": {
+          "status": "done",
+          "done_on": "2027-02-23"
+        },
+        "ops.sku_setup": {
+          "status": "done",
+          "done_on": "2027-02-15"
+        },
+        "web.page_build": {
+          "status": "in_progress"
+        },
+        "legal.trademark": {
+          "status": "in_progress"
+        },
+        "web.qa": {
+          "status": "not_started"
+        },
+        "sales.training": {
+          "status": "not_started"
+        },
+        "ops.support_kb": {
+          "status": "not_started"
+        },
+        "comms.press_release": {
+          "status": "not_started"
+        },
+        "comms.media_briefing": {
+          "status": "not_started"
+        }
+      }
+    },
+    "S3": {
+      "template": "product-launch",
+      "launch_date": "2027-03-15",
+      "plan_start": "2027-02-01",
+      "raci": {
+        "pmm": {
+          "R": [],
+          "A": [
+            "p.bram"
+          ],
+          "C": [],
+          "I": []
+        },
+        "web": {
+          "R": [],
+          "A": [
+            "p.lucia"
+          ],
+          "C": [],
+          "I": []
+        },
+        "sales": {
+          "R": [],
+          "A": [
+            "p.dev"
+          ],
+          "C": [],
+          "I": []
+        },
+        "legal": {
+          "R": [],
+          "A": [
+            "p.ines"
+          ],
+          "C": [],
+          "I": []
+        },
+        "ops": {
+          "R": [],
+          "A": [
+            "p.kofi"
+          ],
+          "C": [],
+          "I": []
+        },
+        "comms": {
+          "R": [],
+          "A": [
+            "p.mara"
+          ],
+          "C": [],
+          "I": []
+        }
+      },
+      "tasks": {
+        "pmm.positioning": {
+          "status": "done",
+          "done_on": "2027-02-12"
+        },
+        "pmm.messaging": {
+          "status": "done",
+          "done_on": "2027-02-18"
+        },
+        "legal.claims_review": {
+          "status": "done",
+          "done_on": "2027-02-24"
+        },
+        "sales.deck": {
+          "status": "done",
+          "done_on": "2027-02-23"
+        },
+        "ops.sku_setup": {
+          "status": "done",
+          "done_on": "2027-02-15"
+        },
+        "web.page_build": {
+          "status": "in_progress"
+        },
+        "legal.trademark": {
+          "status": "done",
+          "done_on": "2027-03-02"
+        },
+        "web.qa": {
+          "status": "not_started"
+        },
+        "sales.training": {
+          "status": "not_started"
+        },
+        "ops.support_kb": {
+          "status": "not_started"
+        },
+        "comms.press_release": {
+          "status": "not_started"
+        },
+        "comms.media_briefing": {
+          "status": "not_started"
+        }
+      }
+    },
+    "PLAN": {
+      "template": "product-launch",
+      "launch_date": "2027-03-15",
+      "plan_start": "2027-02-01",
+      "raci": {
+        "pmm": {
+          "R": [],
+          "A": [
+            "p.bram"
+          ],
+          "C": [],
+          "I": []
+        },
+        "web": {
+          "R": [],
+          "A": [
+            "p.lucia"
+          ],
+          "C": [],
+          "I": []
+        },
+        "sales": {
+          "R": [],
+          "A": [
+            "p.dev"
+          ],
+          "C": [],
+          "I": []
+        },
+        "legal": {
+          "R": [],
+          "A": [
+            "p.ines"
+          ],
+          "C": [],
+          "I": []
+        },
+        "ops": {
+          "R": [],
+          "A": [
+            "p.kofi"
+          ],
+          "C": [],
+          "I": []
+        },
+        "comms": {
+          "R": [],
+          "A": [
+            "p.mara"
+          ],
+          "C": [],
+          "I": []
+        }
+      },
+      "tasks": {}
+    }
+  }
+}

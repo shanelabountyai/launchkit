@@ -1,0 +1,257 @@
+{
+  "family": "readiness",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "RD-01",
+      "input": {
+        "snapshot": "S1",
+        "today": "2027-02-26"
+      },
+      "expect": {
+        "overall": "not_ready",
+        "not_ready": [
+          "legal",
+          "comms"
+        ],
+        "at_risk": [
+          "web",
+          "sales",
+          "ops"
+        ],
+        "workstreams": {
+          "pmm": {
+            "status": "ready",
+            "done_bps": 10000,
+            "reasons": []
+          },
+          "web": {
+            "status": "at_risk",
+            "done_bps": 0,
+            "reasons": [
+              {
+                "code": "BLOCKED_DEPENDENCY",
+                "items": [
+                  "web.qa:legal.claims_review"
+                ]
+              }
+            ]
+          },
+          "sales": {
+            "status": "at_risk",
+            "done_bps": 5000,
+            "reasons": [
+              {
+                "code": "BLOCKED_DEPENDENCY",
+                "items": [
+                  "sales.training:legal.claims_review"
+                ]
+              }
+            ]
+          },
+          "legal": {
+            "status": "not_ready",
+            "done_bps": 0,
+            "reasons": [
+              {
+                "code": "OVERDUE_CRITICAL",
+                "items": [
+                  "legal.claims_review"
+                ]
+              }
+            ]
+          },
+          "ops": {
+            "status": "at_risk",
+            "done_bps": 5000,
+            "reasons": [
+              {
+                "code": "BLOCKED_DEPENDENCY",
+                "items": [
+                  "ops.support_kb:legal.claims_review"
+                ]
+              }
+            ]
+          },
+          "comms": {
+            "status": "not_ready",
+            "done_bps": 0,
+            "reasons": [
+              {
+                "code": "MISSING_ACCOUNTABLE",
+                "items": []
+              },
+              {
+                "code": "BLOCKED_DEPENDENCY",
+                "items": [
+                  "comms.media_briefing:comms.press_release",
+                  "comms.press_release:legal.claims_review"
+                ]
+              },
+              {
+                "code": "UNMET_GATE_CRITERION",
+                "items": [
+                  "t30.raci"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "RD-02",
+      "input": {
+        "snapshot": "S2",
+        "today": "2027-02-26"
+      },
+      "expect": {
+        "overall": "ready",
+        "not_ready": [],
+        "at_risk": [],
+        "workstreams": {
+          "pmm": {
+            "status": "ready",
+            "done_bps": 10000,
+            "reasons": []
+          },
+          "web": {
+            "status": "ready",
+            "done_bps": 0,
+            "reasons": []
+          },
+          "sales": {
+            "status": "ready",
+            "done_bps": 5000,
+            "reasons": []
+          },
+          "legal": {
+            "status": "ready",
+            "done_bps": 5000,
+            "reasons": []
+          },
+          "ops": {
+            "status": "ready",
+            "done_bps": 5000,
+            "reasons": []
+          },
+          "comms": {
+            "status": "ready",
+            "done_bps": 0,
+            "reasons": []
+          }
+        }
+      }
+    },
+    {
+      "id": "RD-03",
+      "input": {
+        "snapshot": "S1",
+        "today": "2027-02-26",
+        "severity_overrides": {
+          "BLOCKED_DEPENDENCY": "not_ready"
+        }
+      },
+      "expect": {
+        "overall": "not_ready",
+        "not_ready": [
+          "web",
+          "sales",
+          "legal",
+          "ops",
+          "comms"
+        ],
+        "at_risk": [],
+        "workstreams": {
+          "pmm": {
+            "status": "ready"
+          },
+          "web": {
+            "status": "not_ready"
+          },
+          "sales": {
+            "status": "not_ready"
+          },
+          "legal": {
+            "status": "not_ready"
+          },
+          "ops": {
+            "status": "not_ready"
+          },
+          "comms": {
+            "status": "not_ready"
+          }
+        }
+      }
+    },
+    {
+      "id": "RD-04",
+      "input": {
+        "snapshot": "S2",
+        "today": "2027-03-02"
+      },
+      "expect": {
+        "overall": "not_ready",
+        "not_ready": [
+          "legal"
+        ],
+        "at_risk": [
+          "web"
+        ],
+        "workstreams": {
+          "pmm": {
+            "status": "ready",
+            "reasons": []
+          },
+          "web": {
+            "status": "at_risk",
+            "reasons": [
+              {
+                "code": "BLOCKED_DEPENDENCY",
+                "items": [
+                  "web.qa:web.page_build"
+                ]
+              },
+              {
+                "code": "OVERDUE_TASK",
+                "items": [
+                  "web.page_build"
+                ]
+              }
+            ]
+          },
+          "sales": {
+            "status": "ready",
+            "reasons": []
+          },
+          "legal": {
+            "status": "not_ready",
+            "reasons": [
+              {
+                "code": "OVERDUE_CRITICAL",
+                "items": [
+                  "legal.trademark"
+                ]
+              },
+              {
+                "code": "UNMET_GATE_CRITERION",
+                "items": [
+                  "t14.critical"
+                ]
+              }
+            ]
+          },
+          "ops": {
+            "status": "ready",
+            "reasons": []
+          },
+          "comms": {
+            "status": "ready",
+            "reasons": []
+          }
+        }
+      }
+    }
+  ]
+}

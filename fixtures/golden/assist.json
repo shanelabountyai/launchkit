@@ -1,0 +1,94 @@
+{
+  "family": "assist",
+  "source": "docs/launchkit/PRD.md",
+  "note": "Hand transcription of the PRD's worked examples. Expected values are frozen; see fixtures/README.md.",
+  "cases": [
+    {
+      "id": "AI-01",
+      "input": {
+        "name": "Web",
+        "done": 1,
+        "total": 2,
+        "blocked": 0,
+        "notes": [
+          "Page build finished on time.",
+          "QA starts Monday after copy lock."
+        ],
+        "fake_responses": [
+          [
+            "Draft a short status summary for the Web workstream.\nTasks done: 1 of 2. Blocked: 0.\nOwner notes:\n- Page build finished on time.\n- QA starts Monday after copy lock.",
+            "Web finished the page build; QA starts Monday once copy is locked. 1 of 2 tasks done."
+          ]
+        ]
+      },
+      "expect": {
+        "source": "fake_model",
+        "rejected": null,
+        "text": "Web finished the page build; QA starts Monday once copy is locked. 1 of 2 tasks done."
+      }
+    },
+    {
+      "id": "AI-02",
+      "input": {
+        "name": "Web",
+        "done": 1,
+        "total": 2,
+        "blocked": 0,
+        "notes": [
+          "Page build finished on time.",
+          "QA starts Monday after copy lock."
+        ],
+        "fake_responses": [
+          [
+            "Draft a short status summary for the Web workstream.\nTasks done: 1 of 2. Blocked: 0.\nOwner notes:\n- Page build finished on time.\n- QA starts Monday after copy lock.",
+            "Web is 80% through QA."
+          ]
+        ]
+      },
+      "expect": {
+        "source": "template",
+        "rejected": "INVENTED_NUMBER",
+        "text": "Web: 1 of 2 tasks done, 0 blocked.\nOwner notes:\n- Page build finished on time.\n- QA starts Monday after copy lock."
+      }
+    },
+    {
+      "id": "AI-03",
+      "input": {
+        "name": "Comms",
+        "done": 0,
+        "total": 2,
+        "blocked": 1,
+        "notes": [],
+        "fake_responses": []
+      },
+      "expect": {
+        "source": "template",
+        "rejected": "NO_RESPONSE",
+        "text": "Comms: 0 of 2 tasks done, 1 blocked.\nNo owner notes."
+      }
+    },
+    {
+      "id": "AI-04",
+      "input": {
+        "name": "Legal",
+        "done": 0,
+        "total": 2,
+        "blocked": 0,
+        "notes": [
+          "Claims review waiting on lab results."
+        ],
+        "fake_responses": [
+          [
+            "Draft a short status summary for the Legal workstream.\nTasks done: 0 of 2. Blocked: 0.\nOwner notes:\n- Claims review waiting on lab results.",
+            "Legal is ready to sign off."
+          ]
+        ]
+      },
+      "expect": {
+        "source": "template",
+        "rejected": "FORBIDDEN_WORD",
+        "text": "Legal: 0 of 2 tasks done, 0 blocked.\nOwner notes:\n- Claims review waiting on lab results."
+      }
+    }
+  ]
+}
