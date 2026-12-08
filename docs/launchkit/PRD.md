@@ -132,7 +132,7 @@ workstream the RACI's Accountable (`A`) and Responsible (`R`) people. "Owner of 
 | `move_launch_date` | `new_date` | `planning`, `readiness`, `on_hold`, `go` | lead | same, except `go` goes to `readiness` | `new_date` after `on` (`NEW_DATE_INVALID`) |
 | `open_decision` | none | `readiness` | lead | `decision` (a new meeting, no votes) | |
 | `vote` | `workstream`, `vote` (`go`/`go_with_conditions`/`no_go`), `reason` | `decision` | the A of that workstream | same (the latest vote per workstream counts) | |
-| `decide` | `outcome` (`go`/`conditional_go`/`no_go`/`hold`), `reason`, `override_reason`, `conditions`, `new_launch_date` | `decision` | approver | `go` / `go` / `readiness` / `on_hold` | the decision checks of section 11 |
+| `decide` | `outcome` (`go`/`conditional_go`/`no_go`/`hold`), `reason`, `override_reason`, `conditions`, `new_launch_date` | `decision` | approver | `go` / `go` / `readiness` / `on_hold` (resumes to `readiness`) | the decision checks of section 11 |
 | `meet_condition` | `condition` (id) | `go`, `launched` | lead, or the condition's owner | same | |
 | `mark_launched` | none | `go` | lead | `launched` | `on` is on or after `L` (`BEFORE_LAUNCH_DATE`) |
 | `close` | none | `launched` | lead | `closed` | every condition met (`CONDITIONS_OPEN`) |
@@ -164,7 +164,10 @@ changes nothing.
 | 5 | `PRECONDITION_FAILED` | One or more detail codes apply; all are reported, in the order of section 11.2 |
 | 6 | `OK` | Applied |
 
-Events are replayed in `seq` order whatever order they arrive in. `seq` starts at 1 and is unique.
+Events are replayed in `seq` order whatever order they arrive in. `seq` starts at 1 and is unique. Reference checks
+(an unknown task, workstream or condition) are part of `INVALID_PAYLOAD`, so they rank above `INVALID_TRANSITION`: an
+unknown condition sent to a `closed` launch is `INVALID_PAYLOAD`. A `vote` other than `go`, a `hold` and a `cancel`
+without a non-empty `reason` fail their schema (`INVALID_PAYLOAD`); `REASON_REQUIRED` is only for `decide`.
 
 ### 4.4 Worked examples (lifecycle)
 
@@ -182,7 +185,7 @@ due 2027-04-10, and gate `g2` falls on 2027-04-10.
 | 3 | 2027-03-01 | p.wen | `submit_plan` | **NOT_PERMITTED** | allowed in `draft`, but only the lead may send it |
 | 4 | 2027-03-02 | p.imani | `submit_plan` | **OK** | `planning` |
 | 5 | 2027-03-02 | p.imani | `set_raci` {pmm, A, [p.bram]} | **OK** | |
-| 6 | 2027-03-03 | p.imani | `open_readiness` | **PRECONDITION_FAILED** [`MISSING_ACCOUNTABLE`] | `legal` has no A |
+| 6 | 2027-03-03 | p.imani | `open_readiness` | **PRECONDITION_FAILED** [`MISSING_ACCOUNTABLE` [legal]] | `legal` has no A |
 | 7 | 2027-03-01 | p.imani | `set_raci` {legal, A, [p.ines]} | **OUT_OF_ORDER** | latest `OK` before it is seq 5 on 2027-03-02; 03-01 is earlier |
 | 8 | 2027-03-03 | p.imani | `set_raci` {legal, A, [p.ines]} | **OK** | |
 | 9 | 2027-03-03 | p.imani | `open_readiness` | **OK** | `readiness` |
@@ -191,14 +194,14 @@ due 2027-04-10, and gate `g2` falls on 2027-04-10.
 | 12 | 2027-04-06 | p.bram | `update_task` {pmm.brief, status done} | **OK** | `done_on` 2027-04-06, a day before its due date |
 | 13 | 2027-04-08 | p.imani | `open_decision` | **OK** | `decision`, meeting with no votes |
 | 14 | 2027-04-08 | p.bram | `vote` {pmm, go} | **OK** | |
-| 15 | 2027-04-08 | p.wen | `decide` {go} | **PRECONDITION_FAILED** [`VOTES_MISSING`] | `legal` has not voted |
+| 15 | 2027-04-08 | p.wen | `decide` {go} | **PRECONDITION_FAILED** [`VOTES_MISSING` [legal]] | `legal` has not voted |
 | 16 | 2027-04-08 | p.ines | `vote` {legal, go_with_conditions, reason "review not finished"} | **OK** | |
 | 17 | 2027-04-08 | p.wen | `decide` {go} | **PRECONDITION_FAILED** [`CONDITIONS_REQUIRED`] | a `go_with_conditions` vote stands, and a plain `go` carries no conditions |
 | 18 | 2027-04-08 | p.wen | `decide` {conditional_go, conditions [{id c1, text "Legal review done before launch", owner p.ines, due 2027-04-11}]} | **OK** | `go`. Readiness at the decision: **ready** (below) |
 | 19 | 2027-04-09 | p.ines | `update_task` {legal.review, status done} | **OK** | allowed in `go` |
 | 20 | 2027-04-11 | p.imani | `mark_launched` | **PRECONDITION_FAILED** [`BEFORE_LAUNCH_DATE`] | 2027-04-11 is before L |
 | 21 | 2027-04-12 | p.imani | `mark_launched` | **OK** | `launched` |
-| 22 | 2027-04-13 | p.imani | `close` | **PRECONDITION_FAILED** [`CONDITIONS_OPEN`] | c1 is not met |
+| 22 | 2027-04-13 | p.imani | `close` | **PRECONDITION_FAILED** [`CONDITIONS_OPEN` [c1]] | c1 is not met |
 | 23 | 2027-04-13 | p.ines | `meet_condition` {c1} | **OK** | p.ines owns c1 |
 | 24 | 2027-04-13 | p.imani | `close` | **OK** | `closed` |
 | 25 | 2027-04-14 | p.ines | `update_task` {legal.review, status in_progress} | **INVALID_TRANSITION** | `closed` is terminal |
@@ -261,7 +264,8 @@ neither every vote nor a readiness check (section 11.1).
 }
 ```
 
-- `duration_days`: integer ≥ 1. `due_offset_days`, gate `offset_days`: integer ≥ 0. Keys match `^[a-z][a-z0-9_.-]*$`.
+- `duration_days`: integer ≥ 1. `due_offset_days`: integer ≥ 1, so a task's due date is before launch day and a task
+  on time (ready on due + 1 ≤ L) never makes the schedule late on its own. Gate `offset_days`: integer ≥ 0. Keys match `^[a-z][a-z0-9_.-]*$`.
 - `depends_on`: finish-to-start. A task cannot start before every task it depends on is done.
 - Criterion kinds (closed set): `task_done` {`task`}; `due_tasks_done` {`critical_only`: boolean, `workstreams`:
   `"all"` or a list}; `accountable_named` {`workstreams`: `"all"` or a list; default `"all"`}.
@@ -272,7 +276,7 @@ All codes that apply are reported, in this order, each with its items sorted by 
 
 | Order | Code | Items |
 |---|---|---|
-| 1 | `DUPLICATE_KEY` | a workstream, task or gate key or criterion id used twice |
+| 1 | `DUPLICATE_KEY` | a key used twice within one kind: workstream keys, task keys, gate keys, criterion ids. Only the first of duplicate tasks enters the graph |
 | 2 | `UNKNOWN_WORKSTREAM` | `task:workstream`, or a criterion's `id:workstream` |
 | 3 | `UNKNOWN_TASK` | `task:dependency` for `depends_on`, or a criterion's `id:task` |
 | 4 | `CYCLE` | the cycle as a list of task keys (below) |
@@ -358,8 +362,8 @@ ignored and the known graph is acyclic.
 
 ### 6.1 Inputs
 
-A **snapshot** of a launch: the template, `L`, the RACI, and each task's `status` (`not_started`, `in_progress`,
-`blocked`, `done`), `done_on`, `remaining_days`. Plus `today`. Every task's due date is `L − due_offset_days`.
+A **snapshot** of a launch: the template, `L`, `plan_start` (the plan-mode anchor of section 9), the RACI, and each task's `status` (`not_started`, `in_progress`,
+`blocked`, `done`), `done_on`, `remaining_days`. Plus `today`. A snapshot with a `done_on` after `today` is invalid and refused. Every task's due date is `L − due_offset_days`.
 
 ### 6.2 Reasons (closed set, this order)
 
@@ -370,6 +374,9 @@ A **snapshot** of a launch: the template, `L`, the RACI, and each task's `status
 | 3 | `BLOCKED_DEPENDENCY` | a not-done task T of W depends on a task D that is not done and is either `blocked` or overdue | `T:D` pairs |
 | 4 | `UNMET_GATE_CRITERION` | a gate dated on or before `today` has a criterion whose status is `unmet` (section 7) and that criterion is attributed to W | criterion ids |
 | 5 | `OVERDUE_TASK` | a task of W that is **not** `critical` is not done and `today` is after its due date | task keys |
+
+**Item order.** Within every reason, items are strings sorted by code point (a `T:D` pair is sorted as one string),
+and duplicates are dropped. This is the same rule as sections 5.2 and 11.2.
 
 A task's own `blocked` status is not a reason for its own workstream; it shows on the board as the task's status, and
 it becomes `BLOCKED_DEPENDENCY` for every not-done task that depends on it. D may be in any workstream.
@@ -395,7 +402,7 @@ lists of `not_ready` and `at_risk` workstreams in template order. **Done share:*
 
 ### 6.4 The snapshots used in the examples
 
-Product template, L = **2027-03-15**. Due dates: positioning 02-13, messaging 02-19, claims_review 02-25, page_build
+Product template, L = **2027-03-15**, `plan_start` 2027-02-01. Due dates: positioning 02-13, messaging 02-19, claims_review 02-25, page_build
 03-01, qa 03-07, deck 02-25, training 03-05, sku_setup 02-22, support_kb 03-08, press_release 03-05, media_briefing
 03-12, trademark 03-01 (all 2027).
 
@@ -536,7 +543,7 @@ Whole calendar days; finish-to-start dependencies; no resource limits.
 
 ### 9.2 Slip simulator
 
-Input: a snapshot, a mode, and one change: `duration` {task, days} (a new duration, or remaining days in as-of mode),
+Input: a snapshot, a mode, and one change (a change naming a done task, in as-of mode, is refused as invalid input): `duration` {task, days} (a new duration, or remaining days in as-of mode),
 `start_no_earlier` {task, date}, or `launch_date` {date}. It runs the schedule before and after and reports:
 
 - `moved`: every task whose ready-on changed, `{task, from, to, delta_days}`, in topological order;
@@ -547,7 +554,7 @@ Moving L moves every due date and gate date with it (Decision 5) and leaves read
 
 ### 9.3 Worked examples (schedule)
 
-Product template, plan mode, anchor (plan start) **2027-02-01**, L **2027-03-15**. Below, `rN` means day
+Product template, plan mode, anchor `plan_start` **2027-02-01**, L **2027-03-15**. Below, `rN` means day
 2027-02-01 + N, so L = r42. Conversions used: r10 02-11, r15 02-16, r17 02-18, r20 02-21, r22 02-23, r24 02-25,
 r26 02-27, r27 02-28, r28 03-01, r29 03-02, r30 03-03, r31 03-04, r32 03-05, r34 03-07, r35 03-08, r37 03-10,
 r39 03-12, r40 03-13, r41 03-14, r44 03-17, r45 03-18, r49 03-22. Due days as rN: positioning r12, messaging r18,
@@ -680,7 +687,7 @@ votes that stood, and the overall readiness computed at that moment (section 6).
 | 2 | `VOTES_MISSING` | outcome `go` or `conditional_go`, `require_all_votes`, and a workstream has no vote in this meeting | workstreams |
 | 3 | `NO_GO_VOTE_PRESENT` | outcome `go` or `conditional_go`, `no_go_vote_blocks_go`, and a standing vote is `no_go` | workstreams |
 | 4 | `CONDITIONS_REQUIRED` | outcome `conditional_go` with no conditions; or outcome `go` while a standing vote is `go_with_conditions` | `[]` |
-| 5 | `CONDITION_INVALID` | a condition with an empty owner or text, a duplicate id, or a due date after L | condition ids |
+| 5 | `CONDITION_INVALID` | a condition with an empty owner or text, a duplicate id, or a due date after L or before `on` | condition ids |
 | 6 | `OVERRIDE_REASON_REQUIRED` | outcome `go` or `conditional_go`, `override_reason_when_not_ready`, overall readiness `not_ready`, and no override reason | `[]` |
 | 7 | `REASON_REQUIRED` | outcome `no_go` or `hold` with no reason | `[]` |
 | 8 | `NEW_DATE_INVALID` | a `new_launch_date` (or `create`'s `launch_date`, or `move_launch_date`'s `new_date`) not after `on` | `[]` |
@@ -746,7 +753,8 @@ response stored for that exact prompt, or `null`. No provider SDK, no API key, n
 <blocked>.\nOwner notes:\n` followed by `- <note>` lines joined by `\n`, or `(none)`.
 
 **Checks on the response, first failure wins:** `NO_RESPONSE` (null or empty); `TOO_LONG` (over 600 characters);
-`INVENTED_NUMBER` (a run of digits that is not a run of digits in the prompt); `FORBIDDEN_WORD` (a whole word from
+`INVENTED_NUMBER` (a maximal run of digits that is not equal to a maximal run of digits in the prompt: `1` is not
+matched by `12`); `FORBIDDEN_WORD` (a word, meaning a maximal run of ASCII letters, equal to a word from
 `config/launchkit/assist.json`, case-insensitive; illustrative list: `ready`, `approved`, `guaranteed`). On a failure
 the **template fallback** is used: `<name>: <done> of <total> tasks done, <blocked> blocked.` then `\nOwner notes:\n- …`
 or `\nNo owner notes.`. The page labels the text "Draft from a fake model (fixture)" or "Template summary".
