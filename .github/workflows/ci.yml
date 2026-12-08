@@ -46,6 +46,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # launchkit Phase 1 (PHASE-1-PLAN decision 4): pure engines, no database needed.
+      - run: npm run launch:lint
+      - run: npm run fixtures:check
+      - run: npm run launch:eval
+      - run: npm run test:launch
       - run: createdb launchkit_test
       - run: npx prisma migrate deploy
       - name: RLS enforce leg — app role, system URL
