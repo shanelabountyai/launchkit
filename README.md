@@ -1,5 +1,24 @@
 # launchkit
 
+Launch Readiness Board: a launch lead builds a product launch, campaign or rebrand from a template held as data,
+reads readiness computed by rules held as data, records a go/no-go decision with an audit trail, and asks a slip
+simulator what moves when a date moves. Built by Lab Intelligence.
+
+> **Scope honesty.** launchkit is a learning and portfolio project by Lab Intelligence. It is not deployed and nobody
+> has used it. Every person, company, product and address in it is invented (`example.com` addresses). Every duration,
+> offset, gate, date, severity and rule value in this document is an **illustrative** value chosen for the worked
+> examples; none is a benchmark or a recommendation, and nothing here measures how often launches succeed or fail.
+> The optional AI assist runs against a fake model with a fixture response and a template fallback: this repository
+> makes no model call and holds no API key.
+
+**Status (2026-12-08): specified, not built.** The PRD (`docs/launchkit/PRD.md`, 36 worked examples) and the plan
+(`docs/launchkit/IMPLEMENTATION_PLAN.md`) are written. Phase 0 (the clone) is done; Phase 1 (pure engines and golden
+fixtures) is on its own pull request. There is no launchkit page yet. Port 9500.
+
+Everything below this line is the saas-foundation template's README, kept until the product exists to describe.
+
+---
+
 > Cloned from saas-foundation v1.7.0. Port 9500. Upgrade with `npm run foundation:status`; template-owned paths are listed in the template's plan §3.2.
 
 A Next.js 16 + Prisma 7 + Postgres template with the parts every multi-tenant app rebuilds: magic-link sign-in with TOTP,
