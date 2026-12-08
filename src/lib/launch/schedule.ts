@@ -117,6 +117,7 @@ export function simulateSlip(t: LoadedTemplate, snapshot: unknown, mode: Mode, c
   } else {
     if (!t.byKey.has(change.task)) throw new Error(`slip names an unknown task: ${change.task}`);
     if (before.tasks.find((x) => x.key === change.task)!.done) throw new Error(`slip names a done task: ${change.task}`);
+    if (change.kind === 'duration' && mode.mode === 'plan' && change.days < 1) throw new Error('a plan-mode duration is at least 1 day');
     if (change.kind === 'duration') o.days = new Map([[change.task, change.days]]);
     else o.notBefore = new Map([[change.task, toDayNumber(change.date)]]);
   }

@@ -27,7 +27,9 @@ export const PAYLOADS = {
   open_decision: Empty,
   vote: z.object({ workstream: z.string(), vote: z.enum(['go', 'go_with_conditions', 'no_go']), reason: z.string().optional() }).strict()
     .refine((p) => p.vote === 'go' || (p.reason ?? '').trim().length > 0, 'a vote other than go needs a reason'),
-  decide: Decision.strict(),
+  decide: Decision.strict()
+    .refine((p) => p.new_launch_date === undefined || p.outcome === 'no_go', 'new_launch_date only with no_go')
+    .refine((p) => p.conditions === undefined || p.outcome === 'conditional_go', 'conditions only with conditional_go'),
   meet_condition: z.object({ condition: text }).strict(),
   mark_launched: Empty,
   close: Empty,
@@ -122,7 +124,9 @@ export function replay(t: LoadedTemplate, config: { rules: unknown; policy: unkn
   parsed.sort((a, b) => seqOf(a) - seqOf(b) || a.i - b.i);
 
   const r = initial(t);
-  const seenSeq = new Set<number>();
+  // A seq carried by more than one event refuses every copy, so arrival order cannot pick a winner (D-035).
+  const seqCount = new Map<number, number>();
+  for (const p of parsed) seqCount.set(seqOf(p), (seqCount.get(seqOf(p)) ?? 0) + 1);
   let lastOk: number | null = null;
 
   for (const p of parsed) {
@@ -138,8 +142,7 @@ export function replay(t: LoadedTemplate, config: { rules: unknown; policy: unkn
     };
 
     // 1. payload
-    if (!env || seenSeq.has(env.seq) || !(env.type in PAYLOADS)) { refuse('INVALID_PAYLOAD'); continue; }
-    seenSeq.add(env.seq);
+    if (!env || seqCount.get(row.seq)! > 1 || !(env.type in PAYLOADS)) { refuse('INVALID_PAYLOAD'); continue; }
     const type = env.type as EventType;
     const pay = PAYLOADS[type].safeParse(env.payload);
     if (!pay.success || !references(t, r, type, pay.data)) { refuse('INVALID_PAYLOAD'); continue; }
