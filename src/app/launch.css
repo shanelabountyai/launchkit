@@ -121,3 +121,8 @@ button.lk-danger { border-color: var(--bad); color: var(--bad); }
 .lk-cond legend { font-weight: 600; padding: 0 4px; }
 .lk-list { padding-left: 18px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.lk-result { background: var(--surface); border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+.lk-result[role="alert"] { border-color: var(--bad); }
+.lk-result p { margin: 0; }
+.lk-check { display: flex; align-items: center; gap: 6px; margin: 4px 16px 4px 0; }
+.lk-orgnav strong { margin-right: 4px; }
