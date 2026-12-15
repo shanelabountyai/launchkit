@@ -34,7 +34,7 @@ test('new email → org created → lands in /o/[slug]', async ({ page }) => {
   await page.getByRole('link', { name: 'Done' }).click();
 
   await page.getByRole('link', { name: /^Acme / }).click();
-  // launchkit: the org home redirects to the launch list (Phase 3, D-058), which says when the org has none.
+  // launchkit: the org home redirects to the launch list (Phase 3, D-065), which says when the org has none.
   await expect(page).toHaveURL(/\/o\/acme-\d+\/launches$/);
   await expect(page.getByRole('heading', { name: 'Launches' })).toBeVisible();
   await expect(page.getByText('No launches yet.')).toBeVisible();

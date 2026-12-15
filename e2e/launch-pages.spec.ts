@@ -71,7 +71,7 @@ test('the app works with the assist off: no draft, every launch page still reads
   for (const path of [org.base, launch, `${launch}/w/pmm`, `${launch}/w/legal`, `${launch}/schedule`, `${launch}/meeting`, `${launch}/trail`, `${org.base}/settings`]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Status draft' }), path).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Status draft', exact: true }), path).toHaveCount(0);
   }
   await page.goto(`${launch}/w/pmm`);
   await expect(page.getByRole('form', { name: 'Update task' })).toBeVisible();

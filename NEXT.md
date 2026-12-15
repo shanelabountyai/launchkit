@@ -1,5 +1,57 @@
 # NEXT
 
+## ▶ 2026-12-15 (cloud, scheduled, unattended): Phase 3 built on `phase-3` (draft PR #4 → `phase-2`). UI. **Stopped at the Phase 3 gate. No migration. Not deployed.**
+
+**Built** (PHASE-3-PLAN steps 3.0 to 3.9, one commit each, then review fixes):
+
+- **3.0 Design brief** `docs/launchkit/DESIGN-BRIEF.md`; `src/app/launch.css` (stackline's tokens, `lk-` prefix, light and dark); org nav "Launches"; the org home redirects to the launch list (a scorekeeper keeps the empty state).
+- **Store reads** (`store.ts`): display names; the pinned rules' severities; the viewer's launch roles and the events the lifecycle engine would not refuse from them, found by probe replays (D-058); the assist draft (D-062); slip input refusals in words (D-059); create options; documents. A pinned `as_of` day in the `edge` document, honoured only in demo mode (D-057, D-067).
+- **Pages** under `src/app/o/[org]/launches/`: list (3.1), create (3.1), board (3.2), workstream with tasks, RACI and the assist draft (3.3), schedule with the slip simulator (3.4), go/no-go meeting (3.5), audit trail (3.6), templates and configuration (3.7). Words for every code in `words.ts`; one client form, `forms.tsx` (D-060).
+- **Tests:** `tests/integration/launch-ui.test.ts` (11): LC-01 and LC-02 through the 15 event and create actions; 17 cross-org refusals, one per action; the Phase 3 reads cross-org; viewer probes; the pinned day in and out of demo mode; slip refusals; assist on, off and labelled. `tests/launch/words.test.ts` (4), `tests/launch/forms-input.test.ts` (3).
+- **e2e (3.8):** `launch-flow` (the LC-01 path through the pages: 19 events, 15 applied, 4 refused), `launch-slip` (SL-02), `launch-pages` (every launch page at 390 px, light and dark, axe-core default rules; assist off on 8 pages). `e2e/onboarding.spec.ts` retargeted to the new home (D-065).
+- **3.9:** `PHASE-4-PLAN.md`, this section, D-056 to D-068.
+
+**Exit criteria (IMPLEMENTATION_PLAN Phase 3): 5 of 5 met**, on CI (see the PR's "Gate results" for the run at the head):
+
+1. **Full lifecycle e2e:** `e2e/launch-flow.spec.ts` passed in CI. It checks the board's state, overall readiness, a workstream's reason, gate g2 and done share at each step under a pinned day, against values derived by hand from PRD 4.4, 6 and 7.
+2. **SL-02 in the slip simulator:** `e2e/launch-slip.spec.ts` passed: 6 moved tasks with PRD 9.3's dates, "Launch must move 2 days.", the critical path and the late list.
+3. **Status as words, 390 px, accessibility check:** `e2e/launch-pages.spec.ts` passed in light and dark: no sideways scroll, every status pill has a word, and **axe-core 4.13.0 (default rules) reported 0 violations on 14 page states per colour scheme**. A check, not an audit: no screen reader, keyboard walk-through or manual contrast review was done.
+4. **Works with the assist off; labelled when on:** integration test (off until an `assist` document is saved, off with `AI_ENABLED=0`, labelled `fake_model` or `template`) and e2e (8 pages with no draft; the draft's label on the workstream page).
+5. **`PHASE-4-PLAN.md` written.**
+
+**Review:** a fresh agent reviewed the diff (D-067): 1 must-fix (the pinned day was a product feature; now demo-only, tested), 6 should-fixes (5 fixed, 1 recorded: axe-core is transitive, D-061), 4 nits recorded. Tenancy clean.
+
+**Gate output, local (cloud session), `phase-2` 285277d → `phase-3`:**
+
+| Command | base exit | base printed | after exit | after printed |
+|---|---|---|---|---|
+| `npm ci` | 1 | `binaries.prisma.sh … 403 Forbidden` | 1 | same (no stub: D-052) |
+| `npm run lint` | 0 | 1 warning (template) | 0 | same |
+| `npm run typecheck` | 2 | 186 `error TS` | 1 | 192 (+1 TS2307, +5 TS7006, all from the missing generated client) |
+| `npm test` | 1 | 41 files failed, 1063 passed | 1 | 42 files failed (+`launch-ui`, needs the client), 1070 passed |
+| `npm run build` | 1 | `@/generated/prisma/client` not found | 1 | same |
+| `npm run launch:eval` | 0 | 36 cases, 36 match | 0 | same |
+| `npm run launch:lint` | 0 | 13 files, 0 problems | 0 | same |
+| `npm run fixtures:check` | 0 | 9 files, 0 problems | 0 | same |
+| `npm run test:launch` | 0 | 970 passed | 0 | 977 passed |
+| `npm run foundation:drift` | 0 | clean | 0 | clean |
+| e2e | — | no Prisma client or app here | — | CI only |
+
+**Decided:** D-056 to D-068. Defaults awaiting Shane: the design brief's 3 (D-056); plan decision 1 (no dependency; axe-core injected, D-061); decision 2 took (b), demo-only (D-057, D-067); decisions 3 and 4 keep their defaults (D-062).
+
+**Open:**
+- The RLS enforce CI leg has never run.
+- axe-core is a transitive dev package (D-061).
+- Not scanned by axe: the resume and meet-condition forms.
+- A pin removed after later events leaves appends `OUT_OF_ORDER` until the clock passes the last accepted day (demo mode only now).
+
+**You:**
+- **You:** merge PR #3 (Phase 2, migrations) yourself, then review PR #4 (base `phase-2`; GitHub retargets it to `main` when #3 merges) and D-056 to D-068. PR #4 has no migration. Merge order: #3, then #4.
+- **You:** say yes or no to `@axe-core/playwright` as a dev dependency (D-061); silence keeps the injected axe-core.
+- **You:** say whether the demo-only pinned day (D-057, D-067) is acceptable, or whether the e2e should get another way to fix the day.
+- **You:** pick the model for Phase 4 and answer `PHASE-4-PLAN.md`'s 4 decisions; silence keeps the defaults.
+- **You:** consider `RLS_ENFORCE=1` once before merging.
+
 ## ▶ 2026-12-15 (cloud, scheduled, unattended): Phase 2 built on `phase-2` (draft PR #3 → `main`). Schema and persistence. **Stopped at the Phase 2 gate. Touches migrations: Shane merges. Not deployed.**
 
 **Built** (PHASE-2-PLAN steps 2.1 to 2.8, one commit each):
