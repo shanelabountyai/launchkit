@@ -1,0 +1,9 @@
+{
+  "note": "The fake model's stored responses (PRD section 14): FakeModel returns the response stored for an exact prompt, or nothing, and the page then shows the template summary. The one pair is PRD example AI-01. Not model output; no model is called.",
+  "responses": [
+    [
+      "Draft a short status summary for the Web workstream.\nTasks done: 1 of 2. Blocked: 0.\nOwner notes:\n- Page build finished on time.\n- QA starts Monday after copy lock.",
+      "Web finished the page build; QA starts Monday once copy is locked. 1 of 2 tasks done."
+    ]
+  ]
+}

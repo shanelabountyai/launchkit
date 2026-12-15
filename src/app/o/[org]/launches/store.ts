@@ -5,13 +5,16 @@ import { audit } from '@/core/audit';
 import type { OrgCtx } from '@/core/authz/guards';
 import { can } from '@/core/authz/permissions';
 import { now as clockNow } from '@/core/clock';
+import { env } from '@/core/env';
 import { type Tx, withOrg } from '@/core/db/rls';
 import { Refused } from '@/core/errors';
 import { lockOrg } from '@/core/tenancy/orgs';
 import type { Prisma } from '@/generated/prisma/client';
 import {
   AssistConfig,
+  Day,
   DecisionPolicy,
+  FakeModel,
   ReadinessRules,
   type CodeItems,
   type DetailCode,
@@ -19,7 +22,9 @@ import {
   type LoadedTemplate,
   type Replay,
   type ResultCode,
+  addDays,
   canonical,
+  draftSummary,
   evaluateGates,
   loadTemplate,
   readiness,
@@ -34,6 +39,7 @@ import edgeDefault from '../../../../../config/launchkit/edge.json';
 import rulesDefault from '../../../../../config/launchkit/readiness-rules.json';
 import miniLaunch from '../../../../../config/launchkit/templates/mini-launch.v1.json';
 import productLaunch from '../../../../../config/launchkit/templates/product-launch.v1.json';
+import fakeAssist from '../../../../../fixtures/fake-model/assist.json';
 
 // The launch store (PHASE-2-PLAN 2.4, 2.5): the one place rows become the Phase 1 engines' inputs and back. Every read
 // and write runs inside withOrg. "Now" is the clock's instant turned into a day here, at the edge, with the org's
@@ -45,11 +51,14 @@ import productLaunch from '../../../../../config/launchkit/templates/product-lau
 export const CONFIG_KINDS = ['readiness_rules', 'decision_policy', 'assist', 'edge'] as const;
 export type ConfigKind = (typeof CONFIG_KINDS)[number];
 
-/** The org's fixed UTC offset in minutes (D-042). Illustrative default 0 (UTC) until an org saves one. */
+/** The org's fixed UTC offset in minutes (D-042). Illustrative default 0 (UTC) until an org saves one. An optional
+ *  `as_of` day pins the day every append and read uses instead of the clock's (PHASE-3-PLAN decision 2, D-057); every
+ *  page then says "Viewing as of … (pinned in configuration)". */
 export const EdgeConfig = z.object({
   illustrative: z.boolean().optional(),
   note: z.string().optional(),
   utc_offset_minutes: z.number().int().min(-720).max(840),
+  as_of: Day.optional(),
 });
 
 const CONFIG_DEFAULTS: Record<ConfigKind, unknown> = {
@@ -162,10 +171,12 @@ async function currentTemplate(tx: Tx, ctx: OrgCtx, key: string) {
   return row;
 }
 
-/** The org's fixed UTC offset: its latest `edge` document, or the illustrative default. Read only. */
-async function offsetOf(tx: Tx, orgId: string): Promise<number> {
+/** The day the engines see for an instant: the org's pinned `as_of` day if its latest `edge` document has one
+ *  (D-057), else the instant at the org's fixed UTC offset (D-042). Read only. */
+async function dayOf(tx: Tx, orgId: string, instant: Date): Promise<{ day: string; pinned: boolean }> {
   const row = await latestConfig(tx, orgId, 'edge');
-  return EdgeConfig.parse(row ? row.document : edgeDefault).utc_offset_minutes;
+  const edge = EdgeConfig.parse(row ? row.document : edgeDefault);
+  return edge.as_of ? { day: edge.as_of, pinned: true } : { day: dayAt(instant, edge.utc_offset_minutes), pinned: false };
 }
 
 type LaunchRow = Awaited<ReturnType<typeof launchRow>>;
@@ -205,7 +216,7 @@ export async function appendEvent(ctx: OrgCtx, launchId: string, type: EventType
     const launch = await launchRow(tx, ctx, launchId, { lock: true });
     await requireMembers(tx, ctx.orgId, peopleIn(type, payload));
     const instant = opts.now ?? clockNow();
-    const on = dayAt(instant, await offsetOf(tx, ctx.orgId));
+    const { day: on } = await dayOf(tx, ctx.orgId, instant);
     const rows = await eventRows(tx, ctx.orgId, launch.id);
     const seq = (rows.at(-1)?.seq ?? 0) + 1;
     const { t, config } = await pinned(tx, launch);
@@ -233,7 +244,7 @@ export async function createLaunch(ctx: OrgCtx, i: CreateInput, opts: { now?: Da
     await requireMembers(tx, ctx.orgId, [i.sponsor, i.approver]);
     await lockOrg(tx, ctx.orgId); // serialises next-version numbers for the built-in copies (D-055)
     const instant = opts.now ?? clockNow();
-    const on = dayAt(instant, await offsetOf(tx, ctx.orgId));
+    const { day: on } = await dayOf(tx, ctx.orgId, instant);
     const tv = await currentTemplate(tx, ctx, i.templateKey);
     const [rules, policy] = [await currentConfig(tx, ctx, 'readiness_rules'), await currentConfig(tx, ctx, 'decision_policy')];
     const payload = { name: i.name, kind: i.kind, launch_date: i.launchDate, sponsor: i.sponsor, approver: i.approver };
@@ -321,17 +332,20 @@ async function loaded(tx: Tx, ctx: OrgCtx, launchId: string, instant: Date) {
   // "Today" is the clock's day, but never before the latest accepted event's day: a done_on after today is refused
   // by the engines, and an offset change or clock skew must not make a stored launch unreadable (D-049).
   const lastOk = rows.filter((x) => x.code === 'OK').map((x) => fromDb(x.on)).sort().at(-1);
-  const clockDay = dayAt(instant, await offsetOf(tx, ctx.orgId));
-  const today = lastOk && lastOk > clockDay ? lastOk : clockDay;
+  const clock = await dayOf(tx, ctx.orgId, instant);
+  const today = lastOk && lastOk > clock.day ? lastOk : clock.day;
   const planStart = fromDb(launch.planStart);
-  return { launch, rows, t, config, r, today, snap: snapshotOf(r, planStart), planStart };
+  return { launch, rows, t, config, r, today, pinned: clock.pinned, snap: snapshotOf(r, planStart), planStart };
 }
 
-/** The board, gates, schedule, meeting and trail of one launch (PHASE-2-PLAN 2.5). */
-export async function launchView(ctx: OrgCtx, launchId: string, opts: { now?: Date } = {}) {
+/** The board, gates, schedule, meeting and trail of one launch (PHASE-2-PLAN 2.5), plus what the pages need to show
+ *  them in words (PHASE-3-PLAN): display names, the pinned rules' severities, the viewer's launch roles and the events
+ *  the engine would not refuse from the viewer for their role or the state, and, for one workstream, the assist draft. */
+export async function launchView(ctx: OrgCtx, launchId: string, opts: { now?: Date; assistFor?: string } = {}) {
   access(ctx);
   return withOrg(ctx, async (tx) => {
-    const { launch, rows, t, config, r, today, snap, planStart } = await loaded(tx, ctx, launchId, opts.now ?? clockNow());
+    const { launch, rows, t, config, r, today, pinned: dayPinned, snap, planStart } = await loaded(tx, ctx, launchId, opts.now ?? clockNow());
+    const people = await peopleOf(tx, ctx.orgId);
     const trail: TrailRow[] = rows.map((x) => ({
       seq: x.seq, on: fromDb(x.on), at: x.at.toISOString(), actorUserId: x.actorUserId, type: x.type, payload: x.payload, code: x.code, details: x.details,
     }));
@@ -341,6 +355,13 @@ export async function launchView(ctx: OrgCtx, launchId: string, opts: { now?: Da
         rulesVersion: launch.rulesVersion, policyVersion: launch.policyVersion, planStart,
       },
       today,
+      pinned: dayPinned,
+      template: t,
+      people: people.labels,
+      members: people.members,
+      severity: ReadinessRules.parse(config.rules).severity,
+      viewer: viewerOf(t, config, rows.map(toEngine), r, ctx.userId, today),
+      assist: opts.assistFor === undefined ? null : await assistFor(tx, ctx.orgId, t, r, opts.assistFor),
       replay: r,
       /** true when every stored code equals the code the replay gives now; false would mean a pinned document changed */
       consistent: r.log.length === rows.length && r.log.every((l, i) => l.seq === rows[i]!.seq && l.code === rows[i]!.code),
@@ -362,7 +383,10 @@ export async function launchSlip(ctx: OrgCtx, launchId: string, change: unknown,
     try {
       return simulateSlip(t, snap, { mode: 'as_of', today }, change);
     } catch (e) {
+      // Every throw of simulateSlip is about its input (D-059): a malformed change, an unknown task, or a done task.
       if (e instanceof z.ZodError) throw new Refused('That is not a slip change (PRD 9.2).');
+      if (e instanceof Error && e.message.startsWith('slip names an unknown task')) throw new Refused('That task is not in this launch’s template.');
+      if (e instanceof Error && e.message.startsWith('slip names a done task')) throw new Refused('That task is done; the slip simulator changes only tasks that are not done (PRD 9.2).');
       throw e;
     }
   });
@@ -381,5 +405,121 @@ export async function launchList(ctx: OrgCtx) {
       out.push({ id: l.id, name: l.name, kind: l.kind, state: r.state, launch_date: r.launch_date });
     }
     return out;
+  });
+}
+
+// ---- Phase 3 reads (PHASE-3-PLAN 3.1 to 3.7)
+
+export type Member = { id: string; label: string; role: string };
+
+/** The org's members by user id, for display ("Imani Castellan", or the email when no name is set), and the members a
+ *  launch role may name (everyone but the scorekeeper role, D-046). */
+async function peopleOf(tx: Tx, orgId: string) {
+  const rows = await tx.membership.findMany({ where: { orgId }, include: { user: { select: { id: true, email: true, name: true } } }, orderBy: { createdAt: 'asc' } });
+  const members: Member[] = rows.map((m) => ({ id: m.userId, label: m.user.name ?? m.user.email, role: m.role }));
+  return { labels: Object.fromEntries(members.map((m) => [m.id, m.label])) as Record<string, string>, members: members.filter((m) => m.role !== 'scorekeeper') };
+}
+
+/** Codes that mean the engine would refuse the viewer whatever the payload's content: the state or the role. A probe
+ *  that gets OK or PRECONDITION_FAILED shows its form; the real event is still judged on submit (D-058). */
+const REFUSED_ANYWAY: ReadonlySet<ResultCode> = new Set(['INVALID_PAYLOAD', 'OUT_OF_ORDER', 'INVALID_TRANSITION', 'NOT_PERMITTED']);
+
+type EngineEvent = ReturnType<typeof toEngine>;
+
+/**
+ * The viewer's launch roles in words, and the events the lifecycle engine would not refuse from them now for their
+ * role or the state. Found by replaying the log plus one probe event per candidate, as the viewer, on `today`; nothing
+ * is written and no rule is restated here (PHASE-3-PLAN 3.2: "the engine still decides", D-058).
+ */
+export function viewerOf(t: LoadedTemplate, config: { rules: unknown; policy: unknown }, events: readonly EngineEvent[], r: Replay, userId: string, today: string) {
+  const seq = (events.at(-1)?.seq ?? 0) + 1;
+  const may = (type: EventType, payload: Record<string, unknown>) => {
+    const code = replay(t, config, [...events, { seq, on: today, actor: userId, type, payload }]).log.find((l) => l.seq === seq)!.code;
+    return !REFUSED_ANYWAY.has(code);
+  };
+  const firstTask = (w: string) => t.order.find((k) => t.byKey.get(k)!.workstream === w);
+  const probes: [EventType, Record<string, unknown>][] = [
+    ['submit_plan', {}],
+    ['set_raci', { workstream: t.wsOrder[0], role: 'R', people: [] }],
+    ['open_readiness', {}],
+    ['move_launch_date', { new_date: addDays(today, 1) }],
+    ['open_decision', {}],
+    ['decide', { outcome: 'hold', reason: 'probe' }],
+    ['mark_launched', {}],
+    ['close', {}],
+    ['hold', { reason: 'probe' }],
+    ['resume', {}],
+    ['cancel', { reason: 'probe' }],
+  ];
+  const roles: string[] = [];
+  if (r.lead === userId) roles.push('lead');
+  if (r.sponsor === userId) roles.push('sponsor');
+  if (r.approver === userId) roles.push('approver');
+  for (const w of t.wsOrder) for (const k of ['A', 'R'] as const) if (r.raci[w]?.[k].includes(userId)) roles.push(`${k} of ${w}`);
+  return {
+    userId,
+    roles,
+    /** launch-wide events, in the order of PRD 4.2 */
+    events: probes.filter(([type, payload]) => may(type, payload)).map(([type]) => type),
+    /** workstreams whose tasks the viewer may update */
+    update: t.wsOrder.filter((w) => firstTask(w) !== undefined && may('update_task', { task: firstTask(w), note: 'probe' })),
+    /** workstreams the viewer may vote for */
+    vote: t.wsOrder.filter((w) => may('vote', { workstream: w, vote: 'go' })),
+    /** open conditions the viewer may mark met */
+    meet: (r.decision?.conditions ?? []).filter((c) => c.met_on === null && may('meet_condition', { condition: c.id })).map((c) => c.id),
+  };
+}
+
+/** The assist draft for one workstream (PRD 14), only when the org has saved an `assist` document and AI_ENABLED is
+ *  not 0 (PHASE-3-PLAN decision 4 (a)). The model is FakeModel over a stored fixture; on any check failure the
+ *  template summary is used. The draft sets nothing. */
+async function assistFor(tx: Tx, orgId: string, t: LoadedTemplate, r: Replay, ws: string) {
+  const row = await latestConfig(tx, orgId, 'assist');
+  if (env.AI_ENABLED === '0' || !row) return { enabled: false as const };
+  const w = t.workstreams.find((x) => x.key === ws);
+  if (!w) return { enabled: false as const };
+  const keys = t.order.filter((k) => t.byKey.get(k)!.workstream === ws);
+  const input = {
+    name: w.name,
+    done: keys.filter((k) => r.tasks[k]!.status === 'done').length,
+    total: keys.length,
+    blocked: keys.filter((k) => r.tasks[k]!.status === 'blocked').length,
+    notes: keys.flatMap((k) => r.tasks[k]!.notes),
+  };
+  const model = new FakeModel(fakeAssist.responses as [string, string][]);
+  return { enabled: true as const, draft: draftSummary(input, model, row.document) };
+}
+
+/** The create form's choices (PHASE-3-PLAN 3.1): template keys (the org's stored ones and the built-in ones), and the
+ *  members a launch role may name. */
+export async function createOptions(ctx: OrgCtx) {
+  manage(ctx);
+  return withOrg(ctx, async (tx) => {
+    const stored = await tx.launchTemplateVersion.findMany({ where: { orgId: ctx.orgId }, select: { key: true }, distinct: ['key'] });
+    const templates = [...new Set([...BUILT_IN.keys(), ...stored.map((s) => s.key)])].sort();
+    return { templates, members: (await peopleOf(tx, ctx.orgId)).members };
+  });
+}
+
+/** Templates and configuration (PHASE-3-PLAN 3.7): every stored version with its hash, newest first, the latest
+ *  document of each key and kind, and the built-in documents in use where the org has stored none. */
+export async function launchDocuments(ctx: OrgCtx) {
+  access(ctx);
+  return withOrg(ctx, async (tx) => {
+    const [templates, configs] = await Promise.all([
+      tx.launchTemplateVersion.findMany({ where: { orgId: ctx.orgId }, orderBy: [{ key: 'asc' }, { version: 'desc' }] }),
+      tx.launchConfigVersion.findMany({ where: { orgId: ctx.orgId }, orderBy: [{ kind: 'asc' }, { version: 'desc' }] }),
+    ]);
+    const row = (x: { version: number; sha256: string; createdAt: Date }) => ({ version: x.version, sha256: x.sha256, createdAt: x.createdAt.toISOString() });
+    return {
+      templates: [...new Set([...BUILT_IN.keys(), ...templates.map((x) => x.key)])].sort().map((key) => {
+        const versions = templates.filter((x) => x.key === key);
+        return { key, versions: versions.map(row), current: versions[0]?.document ?? BUILT_IN.get(key)!, builtIn: versions.length === 0 };
+      }),
+      configs: CONFIG_KINDS.map((kind) => {
+        const versions = configs.filter((x) => x.kind === kind);
+        return { kind, versions: versions.map(row), current: versions[0]?.document ?? CONFIG_DEFAULTS[kind], builtIn: versions.length === 0 };
+      }),
+    };
   });
 }
