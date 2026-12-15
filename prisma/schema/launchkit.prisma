@@ -1,0 +1,96 @@
+// launchkit's own tables (PHASE-2-PLAN 2.1). Clone-owned. CLAUDE.md non-negotiable 3: nothing derived is stored. No
+// state, readiness, gate-status, due-date, float or critical-path column; tests/launch/structure.test.ts scans for one.
+// State is replayed from LaunchEvent through the Phase 1 lifecycle function on every read.
+
+/// A launch: the facts fixed when it is created (PRD 4.2 `create`). The template version and the readiness-rules and
+/// decision-policy versions are pinned here, so a later upload never changes how this launch replays (D-043).
+/// `planStart` is the plan-mode anchor of PRD 9.1: the day the launch was created (D-044).
+model Launch {
+  id              String                @id @default(uuid()) @db.Uuid
+  orgId           String                @db.Uuid
+  org             Org                   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name            String
+  kind            String // product | campaign | rebrand (CHECK)
+  templateKey     String
+  templateVersion Int
+  template        LaunchTemplateVersion @relation(fields: [orgId, templateKey, templateVersion], references: [orgId, key, version], onDelete: Cascade)
+  rulesVersion    Int // LaunchConfigVersion kind readiness_rules
+  policyVersion   Int // LaunchConfigVersion kind decision_policy
+  planStart       DateTime              @db.Date
+  createdAt       DateTime              @default(now()) @db.Timestamptz(6)
+  events          LaunchEvent[]
+  people          LaunchPerson[]
+
+  @@index([orgId])
+}
+
+/// Append-only (CLAUDE.md non-negotiable 4): a trigger refuses UPDATE and DELETE while the org exists. Only
+/// src/app/o/[org]/launches/store.ts inserts. A refused event is a row too, with its result code (PRD 4.3, 12).
+/// `on` is the day the engines see; `at` is the clock's instant it was recorded.
+model LaunchEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgId       String   @db.Uuid
+  org         Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  launchId    String   @db.Uuid
+  launch      Launch   @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  seq         Int
+  on          DateTime @db.Date
+  at          DateTime @db.Timestamptz(6)
+  actorUserId String   @db.Uuid // no FK, like the audit log: the trail outlives a removed user
+  type        String
+  payload     Json
+  code        String // a lifecycle result code (CHECK)
+  details     Json // the detail codes, [{ code, items }]
+
+  @@unique([launchId, seq])
+  @@index([orgId])
+}
+
+/// One uploaded template document (PRD 5, PHASE-2-PLAN decision 3). Append-only like events. `sha256` is the hash of
+/// the document's canonical JSON.
+model LaunchTemplateVersion {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgId       String   @db.Uuid
+  org         Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  key         String
+  version     Int
+  document    Json
+  sha256      String
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  launches    Launch[]
+
+  @@unique([orgId, key, version])
+}
+
+/// One version of one configuration document: readiness_rules, decision_policy, assist, or edge (the org's fixed UTC
+/// offset, D-042). Append-only. With no row for a kind, the illustrative file under config/launchkit/ is copied in as
+/// version 1 the first time it is needed (D-043).
+model LaunchConfigVersion {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgId       String   @db.Uuid
+  org         Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  kind        String // readiness_rules | decision_policy | assist | edge (CHECK)
+  version     Int
+  document    Json
+  sha256      String
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([orgId, kind, version])
+}
+
+/// Who holds a launch role named at `create` (PRD 13): the lead (the creator), the sponsor and the approver. Written
+/// once, with the create event. Workstream owners live in the event log's RACI, not here.
+model LaunchPerson {
+  id       String @id @default(uuid()) @db.Uuid
+  orgId    String @db.Uuid
+  org      Org    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  launchId String @db.Uuid
+  launch   Launch @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  userId   String @db.Uuid // a member of the org when named (checked at the edge); no FK, like the audit log
+  role     String // lead | sponsor | approver (CHECK)
+
+  @@unique([launchId, userId, role])
+  @@index([orgId])
+}

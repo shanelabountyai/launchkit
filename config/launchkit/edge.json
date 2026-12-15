@@ -1,0 +1,5 @@
+{
+  "illustrative": true,
+  "note": "The org's fixed UTC offset in minutes, used only to turn the clock's instant into the day the engines see (PHASE-2-PLAN decision 1, D-042). Illustrative default: 0 (UTC) until an org saves its own.",
+  "utc_offset_minutes": 0
+}

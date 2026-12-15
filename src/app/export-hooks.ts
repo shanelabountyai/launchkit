@@ -7,6 +7,12 @@ import type { ExportTable } from '@/core/tenancy/export';
 //   { name: 'Booking', rows: (tx, orgId) => tx.booking.findMany({ where: { orgId }, select: { id: true, startsAt: true } }) },
 export const exportTables: readonly ExportTable[] = [
   ...moduleExportTables,
+  // launchkit (Phase 2). None holds a sealed column or a token hash.
+  { name: 'Launch', rows: (tx, orgId) => tx.launch.findMany({ where: { orgId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }) },
+  { name: 'LaunchEvent', rows: (tx, orgId) => tx.launchEvent.findMany({ where: { orgId }, orderBy: [{ launchId: 'asc' }, { seq: 'asc' }] }) },
+  { name: 'LaunchTemplateVersion', rows: (tx, orgId) => tx.launchTemplateVersion.findMany({ where: { orgId }, orderBy: [{ key: 'asc' }, { version: 'asc' }] }) },
+  { name: 'LaunchConfigVersion', rows: (tx, orgId) => tx.launchConfigVersion.findMany({ where: { orgId }, orderBy: [{ kind: 'asc' }, { version: 'asc' }] }) },
+  { name: 'LaunchPerson', rows: (tx, orgId) => tx.launchPerson.findMany({ where: { orgId }, orderBy: [{ launchId: 'asc' }, { role: 'asc' }, { userId: 'asc' }] }) },
 ];
 
 // An org-owned table left out on purpose, with the reason. INV-34 fails on any model with an orgId column that is in
