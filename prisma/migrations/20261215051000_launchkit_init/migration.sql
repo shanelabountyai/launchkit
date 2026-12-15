@@ -154,6 +154,16 @@ CREATE TRIGGER "LaunchConfigVersion_append_only"
   BEFORE UPDATE OR DELETE ON "LaunchConfigVersion"
   FOR EACH ROW EXECUTE FUNCTION launch_append_only();
 
+-- A launch's pinned versions and its named people are facts fixed at create (D-043, D-055): no UPDATE; DELETE only
+-- through the deleted org's cascade.
+CREATE TRIGGER "Launch_append_only"
+  BEFORE UPDATE OR DELETE ON "Launch"
+  FOR EACH ROW EXECUTE FUNCTION launch_append_only();
+
+CREATE TRIGGER "LaunchPerson_append_only"
+  BEFORE UPDATE OR DELETE ON "LaunchPerson"
+  FOR EACH ROW EXECUTE FUNCTION launch_append_only();
+
 -- RLS (npm run rls:policies, addendum §2)
 -- Launch
 ALTER TABLE "Launch" ENABLE ROW LEVEL SECURITY;

@@ -74,9 +74,9 @@ describe('the event log is append-only and state comes only from replay (non-neg
     expect(store).not.toMatch(/\.state\s*=(?!=)/);
   });
 
-  it('the migration installs the trigger on the event table and both document tables', () => {
+  it('the migration installs the trigger on the event table, both document tables, launches and launch people', () => {
     const init = readdirSync('prisma/migrations').find((d) => d.endsWith('_launchkit_init'))!;
     const sql = readFileSync(`prisma/migrations/${init}/migration.sql`, 'utf8');
-    for (const t of ['LaunchEvent', 'LaunchTemplateVersion', 'LaunchConfigVersion']) expect(sql).toMatch(new RegExp(`BEFORE UPDATE OR DELETE ON "${t}"`));
+    for (const t of ['LaunchEvent', 'LaunchTemplateVersion', 'LaunchConfigVersion', 'Launch', 'LaunchPerson']) expect(sql).toMatch(new RegExp(`BEFORE UPDATE OR DELETE ON "${t}"`));
   });
 });

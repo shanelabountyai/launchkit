@@ -110,7 +110,9 @@ describe('LC-01 and LC-02 through the store (exit criterion 3)', () => {
     expect(v.schedule.launch_date).toBe('2027-04-12');
     expect(v.meeting).toMatchObject({ open: false, decision: { outcome: 'conditional_go', readiness: 'ready' } });
     const slip = await launchSlip(f.ctx.get('p.bram')!, id, { kind: 'duration', task: 'legal.review', days: 9 }, { now: noon('2027-04-08') });
-    expect(slip.launch_must_move_days).toBeGreaterThan(0);
+    // By hand (PRD 9.1, as of 2027-04-08): pmm.brief done 04-06, ready 04-07; legal.review starts at today 04-08 and
+    // takes 9 days, ready 04-17; L 04-12, so slack -5 and the launch must move 5 days.
+    expect([slip.earliest_launch, slip.launch_must_move_days]).toEqual(['2027-04-17', 5]);
     await expect(launchSlip(f.ctx.get('p.bram')!, id, { kind: 'nope' }, { now: noon('2027-04-08') })).rejects.toBeInstanceOf(Refused);
   });
 });
@@ -121,12 +123,28 @@ describe('the event log is append-only (exit criterion 2)', () => {
     const id = await cast(f, golden.find((c) => c.id === 'LC-02')!.input.events.slice(0, 5));
     await expect(db.launchEvent.updateMany({ where: { launchId: id }, data: { code: 'OK' } })).rejects.toThrow(/LaunchEvent is append-only/);
     await expect(db.launchEvent.deleteMany({ where: { launchId: id } })).rejects.toThrow(/LaunchEvent is append-only/);
-    await expect(db.launch.delete({ where: { id } })).rejects.toThrow(/LaunchEvent is append-only/);
+    await expect(db.launch.delete({ where: { id } })).rejects.toThrow(/Launch is append-only/);
     await expect(db.launchTemplateVersion.updateMany({ where: { orgId: f.o.id }, data: { sha256: 'x' } })).rejects.toThrow(/LaunchTemplateVersion is append-only/);
     await expect(db.launchConfigVersion.deleteMany({ where: { orgId: f.o.id } })).rejects.toThrow(/LaunchConfigVersion is append-only/);
+    await expect(db.launch.updateMany({ where: { id }, data: { policyVersion: 2 } })).rejects.toThrow(/Launch is append-only/);
+    await expect(db.launchPerson.updateMany({ where: { launchId: id }, data: { role: 'lead' } })).rejects.toThrow(/LaunchPerson is append-only/);
     expect(await db.launchEvent.count({ where: { launchId: id } })).toBe(5);
     await db.org.delete({ where: { id: f.o.id } });
     expect([await db.launchEvent.count(), await db.launch.count(), await db.launchTemplateVersion.count(), await db.launchConfigVersion.count(), await db.launchPerson.count()]).toEqual([0, 0, 0, 0, 0]);
+  });
+});
+
+describe('appends to one launch are serialised (D-055)', () => {
+  it('two events sent at once get consecutive seqs, both stored', async () => {
+    const f = await org('race');
+    const id = await cast(f, golden.find((c) => c.id === 'LC-02')!.input.events.slice(0, 2));
+    const imani = f.ctx.get('p.imani')!;
+    const pmm = { workstream: 'pmm', role: 'A', people: [f.id.get('p.bram')!] };
+    const legal = { workstream: 'legal', role: 'A', people: [f.id.get('p.ines')!] };
+    const both = await Promise.all([appendEvent(imani, id, 'set_raci', pmm, { now: noon('2027-03-01') }), appendEvent(imani, id, 'set_raci', legal, { now: noon('2027-03-01') })]);
+    expect(both.map((r) => r.seq).sort()).toEqual([3, 4]);
+    expect(both.map((r) => r.code)).toEqual(['OK', 'OK']);
+    expect((await db.launchEvent.findMany({ where: { launchId: id }, orderBy: { seq: 'asc' } })).map((e) => e.seq)).toEqual([1, 2, 3, 4]);
   });
 });
 
@@ -140,6 +158,7 @@ describe('org scoping (exit criterion 4)', () => {
     await actAs(imani.userId, a.o.slug); // the action reads the signed-in session: sign back in as A's lead
     for (const target of [bLaunch, missing]) {
       await expect(launchView(imani, target)).rejects.toMatchObject({ kind: 'notFound' });
+      await expect(launchSlip(imani, target, { kind: 'launch_date', date: '2027-09-01' })).rejects.toMatchObject({ kind: 'notFound' });
       await expect(appendEvent(imani, target, 'submit_plan', {})).rejects.toMatchObject({ kind: 'notFound' });
       await expect(submitPlan(a.o.slug, { launchId: target })).rejects.toMatchObject({ kind: 'notFound' });
     }
@@ -165,6 +184,9 @@ describe('org scoping (exit criterion 4)', () => {
     const sk = await actAs((await addMember(a.o.id, 'scorekeeper', 'sk@scorer.example.test')).id, 'scorer');
     await expect(launchView(sk, id)).rejects.toBeInstanceOf(Refused);
     await expect(appendEvent(sk, id, 'submit_plan', {})).rejects.toBeInstanceOf(Refused);
+    const member = a.ctx.get('p.bram')!;
+    await expect(uploadTemplate(member, mini)).rejects.toThrow(/owner or admin/);
+    await expect(saveConfig(member, 'edge', { utc_offset_minutes: 0 })).rejects.toThrow(/owner or admin/);
   });
 
   it('the launch actions are discovered by the invariant harness (exit criterion 5 runs them through INV-01 to 04 and 22)', async () => {

@@ -3,9 +3,11 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { audit } from '@/core/audit';
 import type { OrgCtx } from '@/core/authz/guards';
+import { can } from '@/core/authz/permissions';
 import { now as clockNow } from '@/core/clock';
 import { type Tx, withOrg } from '@/core/db/rls';
 import { Refused } from '@/core/errors';
+import { lockOrg } from '@/core/tenancy/orgs';
 import type { Prisma } from '@/generated/prisma/client';
 import {
   AssistConfig,
@@ -87,6 +89,13 @@ const fromDb = (d: Date) => d.toISOString().slice(0, 10);
 /** PRD 13: the scorekeeper role has no launch access. Every other member reads; the engine checks launch roles. */
 function access(ctx: OrgCtx) {
   if (ctx.role === 'scorekeeper') throw new Refused('The scorekeeper role has no launch access.');
+}
+
+/** Creating a launch, uploading a template and saving configuration need org.update (owner, admin; PRD 13,
+ *  PHASE-2-PLAN decision 2). The actions check it too; this keeps a direct store caller to the same rule (D-055). */
+function manage(ctx: OrgCtx) {
+  access(ctx);
+  if (!can(ctx.role, 'org.update')) throw new Refused('Only an owner or admin may do that.');
 }
 
 /** A launch of this org by id, or notFound() before any other answer (INV-01 to 04). `lock` takes the row lock that
@@ -219,9 +228,10 @@ export type Created = { launchId: string | null; code: ResultCode; details: Code
  * no launch to hold the event, so only an audit row records the attempt (D-047).
  */
 export async function createLaunch(ctx: OrgCtx, i: CreateInput, opts: { now?: Date } = {}): Promise<Created> {
-  access(ctx);
+  manage(ctx);
   return withOrg(ctx, async (tx) => {
     await requireMembers(tx, ctx.orgId, [i.sponsor, i.approver]);
+    await lockOrg(tx, ctx.orgId); // serialises next-version numbers for the built-in copies (D-055)
     const instant = opts.now ?? clockNow();
     const on = dayAt(instant, await offsetOf(tx, ctx.orgId));
     const tv = await currentTemplate(tx, ctx, i.templateKey);
@@ -255,7 +265,7 @@ export async function createLaunch(ctx: OrgCtx, i: CreateInput, opts: { now?: Da
 
 /** A template document, validated by the Phase 1 engine (PRD 5.2); its `version` must be the key's next (D-048). */
 export async function uploadTemplate(ctx: OrgCtx, raw: unknown) {
-  access(ctx);
+  manage(ctx);
   let v: ReturnType<typeof validateTemplate>;
   try {
     v = validateTemplate(raw);
@@ -264,6 +274,7 @@ export async function uploadTemplate(ctx: OrgCtx, raw: unknown) {
   }
   if (v.codes.length) throw new Refused(`Template refused: ${v.codes.map((c) => `${c.code} [${c.items.join(', ')}]`).join('; ')}.`);
   return withOrg(ctx, async (tx) => {
+    await lockOrg(tx, ctx.orgId);
     const { key, version } = v.template;
     const latest = await tx.launchTemplateVersion.findFirst({ where: { orgId: ctx.orgId, key }, orderBy: { version: 'desc' } });
     const next = (latest?.version ?? 0) + 1;
@@ -276,9 +287,10 @@ export async function uploadTemplate(ctx: OrgCtx, raw: unknown) {
 
 /** A configuration document, validated by its Phase 1 schema, stored as the kind's next version. */
 export async function saveConfig(ctx: OrgCtx, kind: ConfigKind, raw: unknown) {
-  access(ctx);
+  manage(ctx);
   if (!CONFIG_SCHEMAS[kind].safeParse(raw).success) throw new Refused(`That is not a valid ${kind} document.`);
   return withOrg(ctx, async (tx) => {
+    await lockOrg(tx, ctx.orgId);
     const version = ((await latestConfig(tx, ctx.orgId, kind))?.version ?? 0) + 1;
     const row = await tx.launchConfigVersion.create({ data: { orgId: ctx.orgId, kind, version, document: json(raw), sha256: sha256(raw), createdById: ctx.userId } });
     await audit(ctx, 'launch.config.saved', { targetType: 'launchConfigVersion', targetId: row.id, data: { kind, version, sha256: row.sha256, source: 'upload' } }, tx);
