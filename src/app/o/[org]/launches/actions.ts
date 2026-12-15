@@ -89,7 +89,8 @@ export const decide = orgAction(
     reason: text(2000).optional(),
     overrideReason: text(2000).optional(),
     newLaunchDate: text(10).optional(),
-    conditions: z.array(z.object({ id: notRef(text(100)), text: text(1000), owner: person, due: text(10) })).max(50).optional(),
+    // Every field optional (D-068): a condition missing a field still reaches the engine, which records INVALID_PAYLOAD.
+    conditions: z.array(z.object({ id: notRef(text(100)).optional(), text: text(1000).optional(), owner: person.optional(), due: text(10).optional() })).max(50).optional(),
   }),
   (ctx, i) =>
     send(ctx, i.launchId, 'decide', {

@@ -12,8 +12,8 @@ type Result = { error?: string; notice?: string; code?: string; details?: { code
 /**
  * FormData → the action's input. Empty fields are left out, so an optional field the user did not fill is absent, as
  * the engine's strict payloads expect (D-053). `name[]` fields become arrays (`arrays` lists those that start empty, so
- * an unticked checkbox group still sends []). `c.0.text`-style fields become a list of objects, and a row left wholly
- * empty is dropped (the decision form's conditions).
+ * an unticked checkbox group still sends []). `c.0.text`-style fields become a list of objects with
+ * their empty fields left out, and a row left wholly empty is dropped (the decision form's conditions).
  */
 export function toInput(form: FormData, arrays: readonly string[] = []): Record<string, unknown> {
   const out: Record<string, unknown> = Object.fromEntries(arrays.map((a) => [a, []]));
@@ -26,7 +26,7 @@ export function toInput(form: FormData, arrays: readonly string[] = []): Record<
       if (!rows.has(list!)) rows.set(list!, new Map());
       const byIndex = rows.get(list!)!;
       if (!byIndex.has(Number(i))) byIndex.set(Number(i), {});
-      byIndex.get(Number(i))![field!] = raw.trim();
+      if (raw.trim() !== '') byIndex.get(Number(i))![field!] = raw.trim(); // an empty field is absent, as elsewhere
     } else if (k.endsWith('[]')) {
       const key = k.slice(0, -2);
       out[key] = [...((out[key] as string[] | undefined) ?? []), raw];
@@ -35,7 +35,7 @@ export function toInput(form: FormData, arrays: readonly string[] = []): Record<
     }
   }
   for (const [list, byIndex] of rows) {
-    const filled = [...byIndex.entries()].sort(([a], [b]) => a - b).map(([, r]) => r).filter((r) => Object.values(r).some((x) => x !== ''));
+    const filled = [...byIndex.entries()].sort(([a], [b]) => a - b).map(([, r]) => r).filter((r) => Object.keys(r).length > 0);
     if (filled.length) out[list] = filled;
   }
   return out;

@@ -27,5 +27,7 @@ describe('toInput', () => {
     ]);
     expect(toInput(f)).toEqual({ outcome: 'conditional_go', conditions: [{ id: 'c1', text: 'Legal review done before launch', owner: 'u-ines', due: '2027-04-11' }] });
     expect(toInput(fd([['outcome', 'go'], ['conditions.0.id', ''], ['conditions.0.due', '']]))).toEqual({ outcome: 'go' });
+    // A row with an empty owner keeps its other fields; the owner is absent, so the engine judges it (D-068).
+    expect(toInput(fd([['conditions.0.id', 'c1'], ['conditions.0.text', 'QA done'], ['conditions.0.owner', ''], ['conditions.0.due', '2027-04-11']]))).toEqual({ conditions: [{ id: 'c1', text: 'QA done', due: '2027-04-11' }] });
   });
 });
