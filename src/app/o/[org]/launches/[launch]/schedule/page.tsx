@@ -34,9 +34,9 @@ function Summary({ s, label }: { s: Schedule; label: string }) {
 // The schedule (PHASE-3-PLAN 3.4): the as-of schedule with floats, the critical path and the late list, the plan from
 // the plan start, and the slip simulator, which writes nothing. A GET form, so a slip is a link that can be shared.
 export default async function SchedulePage({ params, searchParams }: { params: Promise<{ org: string; launch: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const ctx = await requireOrg((await params).org);
   const p = await params;
   const q = await searchParams;
-  const ctx = await requireOrg(p.org);
   const r = await guarded(() => launchView(ctx, launchParam(p.launch)));
   if (!r.ok) return <Refusal title="Schedule" message={r.message} />;
   const v = r.value;

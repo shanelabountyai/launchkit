@@ -14,8 +14,8 @@ const CONDITION_ROWS = [0, 1, 2];
 // decision form for the approver, the decision record with its conditions, and every refused decision with its codes.
 // The decision checks are the engine's (PRD 11); the form only collects the decision.
 export default async function Meeting({ params }: { params: Promise<{ org: string; launch: string }> }) {
+  const ctx = await requireOrg((await params).org);
   const p = await params;
-  const ctx = await requireOrg(p.org);
   const r = await guarded(() => launchView(ctx, launchParam(p.launch)));
   if (!r.ok) return <Refusal title="Go/no-go meeting" message={r.message} />;
   const v = r.value;

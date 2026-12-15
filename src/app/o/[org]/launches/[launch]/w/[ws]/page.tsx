@@ -12,8 +12,8 @@ export const metadata = { title: 'Workstream' };
 // notes, its RACI, the task update form for its owners and the lead, the RACI form for the lead, and the assist draft
 // when the org has turned it on (decision 4 (a)). Due and ready-on days come from the schedule engine as of today.
 export default async function Workstream({ params }: { params: Promise<{ org: string; launch: string; ws: string }> }) {
+  const ctx = await requireOrg((await params).org);
   const p = await params;
-  const ctx = await requireOrg(p.org);
   const r = await guarded(() => launchView(ctx, launchParam(p.launch), { assistFor: p.ws }));
   if (!r.ok) return <Refusal title="Workstream" message={r.message} />;
   const v = r.value;

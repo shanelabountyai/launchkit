@@ -8,8 +8,8 @@ export const metadata = { title: 'Audit trail' };
 // The audit trail (PHASE-3-PLAN 3.6, PRD 12): every event row, accepted or refused, with seq, the day the engines saw,
 // the instant it was recorded, the actor, the type, the result code, the detail codes and the payload.
 export default async function Trail({ params }: { params: Promise<{ org: string; launch: string }> }) {
+  const ctx = await requireOrg((await params).org);
   const p = await params;
-  const ctx = await requireOrg(p.org);
   const r = await guarded(() => launchView(ctx, launchParam(p.launch)));
   if (!r.ok) return <Refusal title="Audit trail" message={r.message} />;
   const v = r.value;

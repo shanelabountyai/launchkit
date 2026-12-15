@@ -12,8 +12,8 @@ export const metadata = { title: 'Launch board' };
 // their criteria, and the launch actions the engine would not refuse from this viewer now (D-058). Every value is an
 // engine's output read through the store.
 export default async function Board({ params }: { params: Promise<{ org: string; launch: string }> }) {
+  const ctx = await requireOrg((await params).org);
   const p = await params;
-  const ctx = await requireOrg(p.org);
   const r = await guarded(() => launchView(ctx, launchParam(p.launch)));
   if (!r.ok) return <Refusal title="Launch" message={r.message} />;
   const v = r.value;
