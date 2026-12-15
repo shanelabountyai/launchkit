@@ -20,7 +20,7 @@ function changeFrom(q: Record<string, string | string[] | undefined>): unknown {
 
 function Summary({ s, label }: { s: Schedule; label: string }) {
   return (
-    <dl className="lk-facts lk-panel" aria-label={label}>
+    <dl className="lk-facts lk-panel" data-summary={label}>
       <dt>Launch date</dt><dd><time>{s.launch_date}</time></dd>
       <dt>Earliest launch</dt><dd><time data-out="earliest">{s.earliest_launch}</time></dd>
       <dt>Slack</dt><dd data-out="slack">{days(s.slack_days)}</dd>

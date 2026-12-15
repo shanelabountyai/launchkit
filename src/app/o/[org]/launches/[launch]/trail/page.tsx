@@ -16,7 +16,7 @@ export default async function Trail({ params }: { params: Promise<{ org: string;
   const ok = v.trail.filter((t) => t.code === 'OK').length;
   return (
     <LaunchPage ctx={ctx} v={v} current="trail" title="Audit trail">
-      <p data-out="trail-count">{v.trail.length} events: {ok} applied, {v.trail.length - ok} refused.</p>
+      <p data-out="trail-count">{v.trail.length} {v.trail.length === 1 ? 'event' : 'events'}: {ok} applied, {v.trail.length - ok} refused.</p>
       <div className="lk-scroll">
         <table className="lk-rows">
           <caption>Every attempt is a row, in order. Refused events change nothing. Events are never edited or deleted.</caption>
