@@ -70,6 +70,7 @@ export async function launchOrg() {
    * (the mini template and the illustrative rules and policy as version 1). Used by the page check only; the lifecycle
    * e2e drives every event through the pages.
    */
+  let seeded = false;
   async function seedLC01(upTo: number) {
     const lc = json('fixtures/golden/lifecycle.json').cases.find((c: { id: string }) => c.id === 'LC-01');
     const ids = (v: unknown) => {
@@ -78,9 +79,13 @@ export async function launchOrg() {
       return s;
     };
     const mini = json('config/launchkit/templates/mini-launch.v1.json');
-    await insert('LaunchTemplateVersion', { id: randomUUID(), orgId, key: mini.key, version: 1, document: JSON.stringify(mini), sha256: sha256(JSON.stringify(mini)), createdById: id.imani });
-    await config('readiness_rules', json('config/launchkit/readiness-rules.json'));
-    await config('decision_policy', json('config/launchkit/decision-policy.json'));
+    if (!seeded) {
+      // The documents version 1, once per org; every seeded launch pins them.
+      seeded = true;
+      await insert('LaunchTemplateVersion', { id: randomUUID(), orgId, key: mini.key, version: 1, document: JSON.stringify(mini), sha256: sha256(JSON.stringify(mini)), createdById: id.imani });
+      await config('readiness_rules', json('config/launchkit/readiness-rules.json'));
+      await config('decision_policy', json('config/launchkit/decision-policy.json'));
+    }
     const launchId = randomUUID();
     const events = lc.input.events.filter((e: { seq: number }) => e.seq <= upTo);
     await insert('Launch', { id: launchId, orgId, name: events[0].payload.name, kind: events[0].payload.kind, templateKey: mini.key, templateVersion: 1, rulesVersion: 1, policyVersion: 1, planStart: events[0].on });
