@@ -165,6 +165,23 @@ describe('org scoping (exit criterion 4)', () => {
     expect(await db.launchEvent.count({ where: { launchId: bLaunch } })).toBe(2);
   });
 
+  it("the database refuses an event or a named person whose org is not its launch's org (D-056)", async () => {
+    // Defence in depth under the store's org-scoped lookups: a foreign-key check skips RLS, so without a composite key
+    // a row with orgId A could point at org B's launch, and the append-only trigger would then block deleting org B.
+    const a = await org('fk-a');
+    const b = await org('fk-b');
+    const bLaunch = await cast(b, golden.find((c) => c.id === 'LC-02')!.input.events.slice(0, 1));
+    const actor = a.id.get('p.imani')!;
+    await expect(
+      db.launchEvent.create({ data: { orgId: a.o.id, launchId: bLaunch, seq: 2, on: new Date('2027-03-01'), at: new Date(), actorUserId: actor, type: 'submit_plan', payload: {}, code: 'OK', details: [] } }),
+    ).rejects.toThrow();
+    await expect(db.launchPerson.create({ data: { orgId: a.o.id, launchId: bLaunch, userId: actor, role: 'sponsor' } })).rejects.toThrow();
+    expect(await db.launchEvent.count({ where: { orgId: a.o.id } })).toBe(0);
+    expect(await db.launchPerson.count({ where: { orgId: a.o.id } })).toBe(0);
+    await db.org.delete({ where: { id: b.o.id } });
+    expect(await db.launch.count({ where: { orgId: b.o.id } })).toBe(0);
+  });
+
   it('a person named in a role must be a member of the org; a member of another org is notFound like a missing id', async () => {
     const a = await org('people-a');
     const b = await org('people-b');
