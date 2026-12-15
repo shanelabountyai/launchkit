@@ -104,6 +104,11 @@ model Org {
   apiKeys        ApiKey[] // apikeys
   webhookEndpoints WebhookEndpoint[] // apikeys
   webhookDeliveries WebhookDelivery[] // apikeys
+  launches       Launch[] // app
+  launchEvents   LaunchEvent[] // app
+  launchTemplateVersions LaunchTemplateVersion[] // app
+  launchConfigVersions LaunchConfigVersion[] // app
+  launchPeople   LaunchPerson[] // app
 }
 
 model Membership {
