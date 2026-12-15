@@ -1,13 +1,14 @@
 # NEXT
 
-## ▶ 2026-12-15 (cloud, scheduled, unattended): independent pre-merge review of PR #3 (`phase-2`). **0 must-fix; 1 should-fix fixed with a second migration. Shane merges. Not deployed.**
+## ▶ 2026-12-15 (cloud, scheduled, unattended): independent pre-merge review of PR #3 (`phase-2`). **0 must-fix; 1 should-fix fixed with a second migration, on `phase-2` after the PR was merged. Not in `main` yet. Not deployed.**
 
-- **Fixed (D-056):** `LaunchEvent` and `LaunchPerson` now reference their launch by `(launchId, orgId)`. Migration `20261215220000_launchkit_launch_org_fk`; the first migration is not edited. The failing test came first, in `tests/integration/launch-store.test.ts`. Red and green were shown on a local PostgreSQL 16.15; the test itself runs in CI only.
-- **Decided:** D-056 to D-059.
-- **Left open:** a `migrate diff` CI step (D-057, blocked by the kept billing tables); the lead's org-role floor after `create` (D-058); the offset-change `OUT_OF_ORDER` rows (D-055).
+- **Fixed (D-069):** `LaunchEvent` and `LaunchPerson` now reference their launch by `(launchId, orgId)`. Migration `20261215220000_launchkit_launch_org_fk`; the first migration is not edited. The failing test came first, in `tests/integration/launch-store.test.ts`. Red and green were shown on a local PostgreSQL 16.15; the test itself runs in CI only.
+- **Decided:** D-069 to D-072.
+- **Left open:** a `migrate diff` CI step (D-070, blocked by the kept billing tables); the lead's org-role floor after `create` (D-071); the offset-change `OUT_OF_ORDER` rows (D-055).
 - **Gate output:** see the PR review comment. Local results are the same as before for every command, except that `npm ci`, `typecheck`, `npm test` and `build` still fail here on the Prisma engine download (HTTP 403).
-- **You:** merge `phase-2` into `phase-3` (or rebuild on it) before Phase 3 merges, because `phase-3` predates the D-056 migration.
-- **You:** answer D-057 and D-058.
+- **Timing:** PR #3 and PR #4 were merged into `main` at 21:53 UTC, before these commits were pushed. So D-069 and these rows are on `phase-2` only, and no CI has run on them: CI runs on pull requests, and #3 is closed.
+- **You:** open a pull request from `phase-2` to `main` to bring in the 4 review commits. It touches a migration, so you merge it. Expect a text conflict in `NEXT.md` and `DECISIONS.md`: keep both sides, with these rows after D-068.
+- **You:** answer D-070 and D-071.
 
 ## ▶ 2026-12-15 (cloud, scheduled, unattended): Phase 2 built on `phase-2` (draft PR #3 → `main`). Schema and persistence. **Stopped at the Phase 2 gate. Touches migrations: Shane merges. Not deployed.**
 

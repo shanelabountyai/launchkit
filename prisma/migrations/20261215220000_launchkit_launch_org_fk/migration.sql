@@ -1,4 +1,4 @@
--- launchkit Phase 2 review (D-056): an event and a named person must belong to their launch's org, held by the database.
+-- launchkit Phase 2 review (D-069): an event and a named person must belong to their launch's org, held by the database.
 -- A foreign-key check skips RLS, so with "launchId" -> "Launch"("id") alone a row with orgId A could point at org B's
 -- launch; the append-only trigger would then refuse the cascade and block deleting org B. Same shape as the template
 -- version key on "Launch" (orgId, templateKey, templateVersion). A second migration, because 20261215051000 may

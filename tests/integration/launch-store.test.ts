@@ -165,7 +165,7 @@ describe('org scoping (exit criterion 4)', () => {
     expect(await db.launchEvent.count({ where: { launchId: bLaunch } })).toBe(2);
   });
 
-  it("the database refuses an event or a named person whose org is not its launch's org (D-056)", async () => {
+  it("the database refuses an event or a named person whose org is not its launch's org (D-069)", async () => {
     // Defence in depth under the store's org-scoped lookups: a foreign-key check skips RLS, so without a composite key
     // a row with orgId A could point at org B's launch, and the append-only trigger would then block deleting org B.
     const a = await org('fk-a');
