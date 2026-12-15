@@ -1,5 +1,7 @@
 // public: the root shell; renders no data
-export const metadata = { title: 'SaaS Foundation' };
+import './launch.css';
+
+export const metadata = { title: 'launchkit' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
