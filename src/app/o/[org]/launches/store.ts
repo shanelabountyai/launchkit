@@ -52,8 +52,9 @@ export const CONFIG_KINDS = ['readiness_rules', 'decision_policy', 'assist', 'ed
 export type ConfigKind = (typeof CONFIG_KINDS)[number];
 
 /** The org's fixed UTC offset in minutes (D-042). Illustrative default 0 (UTC) until an org saves one. An optional
- *  `as_of` day pins the day every append and read uses instead of the clock's (PHASE-3-PLAN decision 2, D-057); every
- *  page then says "Viewing as of … (pinned in configuration)". */
+ *  `as_of` day pins the day every append and read uses instead of the clock's, **only while DEMO_MODE=1** (the e2e
+ *  server and a local demo); otherwise it is refused on save and ignored on read, so a pinned day never reaches a
+ *  real org (PHASE-3-PLAN decision 2, D-057, D-067). Every page then says "Viewing as of … (pinned in configuration)". */
 export const EdgeConfig = z.object({
   illustrative: z.boolean().optional(),
   note: z.string().optional(),
@@ -171,12 +172,15 @@ async function currentTemplate(tx: Tx, ctx: OrgCtx, key: string) {
   return row;
 }
 
+/** A pinned day is honoured only in demo mode (D-067): the e2e server and a local demo set DEMO_MODE=1. */
+const pinAllowed = () => env.DEMO_MODE === '1';
+
 /** The day the engines see for an instant: the org's pinned `as_of` day if its latest `edge` document has one
  *  (D-057), else the instant at the org's fixed UTC offset (D-042). Read only. */
 async function dayOf(tx: Tx, orgId: string, instant: Date): Promise<{ day: string; pinned: boolean }> {
   const row = await latestConfig(tx, orgId, 'edge');
   const edge = EdgeConfig.parse(row ? row.document : edgeDefault);
-  return edge.as_of ? { day: edge.as_of, pinned: true } : { day: dayAt(instant, edge.utc_offset_minutes), pinned: false };
+  return edge.as_of && pinAllowed() ? { day: edge.as_of, pinned: true } : { day: dayAt(instant, edge.utc_offset_minutes), pinned: false };
 }
 
 type LaunchRow = Awaited<ReturnType<typeof launchRow>>;
@@ -300,6 +304,9 @@ export async function uploadTemplate(ctx: OrgCtx, raw: unknown) {
 export async function saveConfig(ctx: OrgCtx, kind: ConfigKind, raw: unknown) {
   manage(ctx);
   if (!CONFIG_SCHEMAS[kind].safeParse(raw).success) throw new Refused(`That is not a valid ${kind} document.`);
+  if (kind === 'edge' && (raw as { as_of?: unknown }).as_of !== undefined && !pinAllowed()) {
+    throw new Refused('A pinned as_of day is only for demo mode (DEMO_MODE=1); it would let events be recorded on any day.');
+  }
   return withOrg(ctx, async (tx) => {
     await lockOrg(tx, ctx.orgId);
     const version = ((await latestConfig(tx, ctx.orgId, kind))?.version ?? 0) + 1;

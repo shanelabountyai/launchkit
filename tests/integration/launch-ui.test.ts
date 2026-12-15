@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as actions from '@/app/o/[org]/launches/actions';
-import { createLaunch, createOptions, launchDocuments, launchSlip, launchView, saveConfig } from '@/app/o/[org]/launches/store';
+import { appendEvent, createLaunch, createOptions, launchDocuments, launchSlip, launchView, saveConfig } from '@/app/o/[org]/launches/store';
 import { AuthzError, type OrgCtx } from '@/core/authz/guards';
 import { dbSystem as db } from '@/core/db/system'; // fixtures run as the owner role (RLS enforce leg)
 import { env } from '@/core/env';
@@ -15,7 +15,16 @@ import { actAs, addMember, makeOrg } from '../helpers/org';
 // each)". LC-01 and LC-02 (PRD 4.4) are cast through the 15 server actions the pages post to, as the people the PRD
 // names, with the org's day pinned to the PRD's day by its `edge` document (D-057). The codes must be the golden ones.
 
-beforeEach(resetAuthTables);
+// A pinned day is honoured only in demo mode (D-067), as on the e2e server; each test runs in demo mode unless it says.
+type Mutable = { AI_ENABLED?: string; DEMO_MODE?: string };
+const demoWas = env.DEMO_MODE;
+beforeEach(async () => {
+  await resetAuthTables();
+  (env as Mutable).DEMO_MODE = '1';
+});
+afterEach(() => {
+  (env as Mutable).DEMO_MODE = demoWas;
+});
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
@@ -174,6 +183,22 @@ describe('Phase 3 reads', () => {
     expect((await launchView(imani, r.launchId!)).pinned).toBe(false);
   });
 
+  it('outside demo mode a pinned day is refused on save and ignored on read (D-067)', async () => {
+    const f = await org('pin-off');
+    await f.pin('2027-03-01'); // saved while demo mode is on
+    const imani = await f.as('p.imani');
+    const r = await createLaunch(imani, { templateKey: 'mini-launch', name: 'Pinned', kind: 'product', launchDate: '2027-04-12', sponsor: f.id.get('p.odile')!, approver: f.id.get('p.wen')! });
+    (env as Mutable).DEMO_MODE = undefined;
+    await expect(saveConfig(imani, 'edge', { ...edge, as_of: '2027-05-01' })).rejects.toThrow(/only for demo mode/);
+    await expect(actions.saveLaunchConfig(f.slug, { kind: 'edge', doc: JSON.stringify({ ...edge, as_of: '2027-05-01' }) })).resolves.toHaveProperty('error');
+    // The stored pin is ignored: the clock's day (today, before 2027) is used, and the last accepted day (2027-03-01)
+    // still holds reads at or after it (D-049); nothing says "pinned".
+    const v = await launchView(imani, r.launchId!);
+    expect([v.pinned, v.today]).toEqual([false, '2027-03-01']);
+    const e = await appendEvent(imani, r.launchId!, 'submit_plan', {});
+    expect(e.on).not.toBe('2027-03-01');
+  });
+
   it('the viewer sees the events the engine would not refuse for their role or the state (LC-01 by seq 12, 13, 18)', async () => {
     const f = await org('viewer');
     const events = golden.find((c) => c.id === 'LC-01')!.input.events;
@@ -233,7 +258,7 @@ describe('Phase 3 reads', () => {
   describe('the assist (PRD 14, PHASE-3-PLAN decision 4)', () => {
     const was = env.AI_ENABLED;
     afterEach(() => {
-      (env as { AI_ENABLED?: string }).AI_ENABLED = was;
+      (env as Mutable).AI_ENABLED = was;
     });
 
     it('is off until the org saves an assist document, off again with AI_ENABLED=0, and labelled by its source', async () => {
@@ -258,7 +283,7 @@ describe('Phase 3 reads', () => {
         enabled: true,
         draft: { source: 'template', rejected: 'NO_RESPONSE', text: 'Product marketing: 0 of 2 tasks done, 0 blocked.\nNo owner notes.' },
       });
-      (env as { AI_ENABLED?: string }).AI_ENABLED = '0';
+      (env as Mutable).AI_ENABLED = '0';
       expect((await launchView(imani, id, { assistFor: 'web' })).assist).toEqual({ enabled: false });
       // The draft set nothing: the board is the same with the assist on or off.
       expect((await launchView(imani, id)).board).toEqual((await launchView(imani, id, { assistFor: 'web' })).board);
