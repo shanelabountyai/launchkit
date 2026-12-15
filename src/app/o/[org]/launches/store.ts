@@ -15,10 +15,15 @@ import {
   type DetailCode,
   type EventType,
   type LoadedTemplate,
+  type Replay,
   type ResultCode,
   canonical,
+  evaluateGates,
   loadTemplate,
+  readiness,
   replay,
+  schedule,
+  simulateSlip,
   validateTemplate,
 } from '@/lib/launch';
 import assistDefault from '../../../../../config/launchkit/assist.json';
@@ -278,5 +283,91 @@ export async function saveConfig(ctx: OrgCtx, kind: ConfigKind, raw: unknown) {
     const row = await tx.launchConfigVersion.create({ data: { orgId: ctx.orgId, kind, version, document: json(raw), sha256: sha256(raw), createdById: ctx.userId } });
     await audit(ctx, 'launch.config.saved', { targetType: 'launchConfigVersion', targetId: row.id, data: { kind, version, sha256: row.sha256, source: 'upload' } }, tx);
     return { kind, version, sha256: row.sha256 };
+  });
+}
+
+// ---- reads (PHASE-2-PLAN 2.5): everything by replaying through the Phase 1 engines
+
+/** The engines' snapshot (PRD 6.1) of a replayed launch. */
+export function snapshotOf(r: Replay, planStart: string) {
+  const tasks = Object.fromEntries(
+    Object.entries(r.tasks).map(([k, s]) => [
+      k,
+      { status: s.status, ...(s.done_on ? { done_on: s.done_on } : {}), ...(s.remaining_days !== undefined ? { remaining_days: s.remaining_days } : {}) },
+    ]),
+  );
+  return { launch_date: r.launch_date, plan_start: planStart, raci: r.raci, tasks };
+}
+
+export type TrailRow = { seq: number; on: string; at: string; actorUserId: string; type: string; payload: unknown; code: string; details: unknown };
+
+async function loaded(tx: Tx, ctx: OrgCtx, launchId: string, instant: Date) {
+  const launch = await launchRow(tx, ctx, launchId);
+  const rows = await eventRows(tx, ctx.orgId, launch.id);
+  const { t, config } = await pinned(tx, launch);
+  const r = replay(t, config, rows.map(toEngine));
+  // "Today" is the clock's day, but never before the latest accepted event's day: a done_on after today is refused
+  // by the engines, and an offset change or clock skew must not make a stored launch unreadable (D-049).
+  const lastOk = rows.filter((x) => x.code === 'OK').map((x) => fromDb(x.on)).sort().at(-1);
+  const clockDay = dayAt(instant, await offsetOf(tx, ctx.orgId));
+  const today = lastOk && lastOk > clockDay ? lastOk : clockDay;
+  const planStart = fromDb(launch.planStart);
+  return { launch, rows, t, config, r, today, snap: snapshotOf(r, planStart), planStart };
+}
+
+/** The board, gates, schedule, meeting and trail of one launch (PHASE-2-PLAN 2.5). */
+export async function launchView(ctx: OrgCtx, launchId: string, opts: { now?: Date } = {}) {
+  access(ctx);
+  return withOrg(ctx, async (tx) => {
+    const { launch, rows, t, config, r, today, snap, planStart } = await loaded(tx, ctx, launchId, opts.now ?? clockNow());
+    const trail: TrailRow[] = rows.map((x) => ({
+      seq: x.seq, on: fromDb(x.on), at: x.at.toISOString(), actorUserId: x.actorUserId, type: x.type, payload: x.payload, code: x.code, details: x.details,
+    }));
+    return {
+      launch: {
+        id: launch.id, name: launch.name, kind: launch.kind, templateKey: launch.templateKey, templateVersion: launch.templateVersion,
+        rulesVersion: launch.rulesVersion, policyVersion: launch.policyVersion, planStart,
+      },
+      today,
+      replay: r,
+      /** true when every stored code equals the code the replay gives now; false would mean a pinned document changed */
+      consistent: r.log.length === rows.length && r.log.every((l, i) => l.seq === rows[i]!.seq && l.code === rows[i]!.code),
+      board: readiness(t, config.rules, snap, today),
+      gates: evaluateGates(t, snap, today),
+      schedule: schedule(t, snap, { mode: 'as_of', today }),
+      plan: schedule(t, snap, { mode: 'plan' }),
+      meeting: { open: r.state === 'decision', votes: r.votes, decision: r.decision },
+      trail,
+    };
+  });
+}
+
+/** The slip simulator (PRD 9.2) on the launch as of today. Writes nothing. */
+export async function launchSlip(ctx: OrgCtx, launchId: string, change: unknown, opts: { now?: Date } = {}) {
+  access(ctx);
+  return withOrg(ctx, async (tx) => {
+    const { t, today, snap } = await loaded(tx, ctx, launchId, opts.now ?? clockNow());
+    try {
+      return simulateSlip(t, snap, { mode: 'as_of', today }, change);
+    } catch (e) {
+      if (e instanceof z.ZodError) throw new Refused('That is not a slip change (PRD 9.2).');
+      throw e;
+    }
+  });
+}
+
+/** The org's launches, newest first, with each one's replayed state. */
+export async function launchList(ctx: OrgCtx) {
+  access(ctx);
+  return withOrg(ctx, async (tx) => {
+    const launches = await tx.launch.findMany({ where: { orgId: ctx.orgId }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] });
+    const out = [];
+    for (const l of launches) {
+      const rows = await eventRows(tx, ctx.orgId, l.id);
+      const { t, config } = await pinned(tx, l);
+      const r = replay(t, config, rows.map(toEngine));
+      out.push({ id: l.id, name: l.name, kind: l.kind, state: r.state, launch_date: r.launch_date });
+    }
+    return out;
   });
 }
