@@ -1,5 +1,5 @@
 // PHASE-4-PLAN 4.1 and 4.2, exit criterion 1: `npm run seed:launch` writes the Quobble & Fenn demo through the launch
-// store, a second run changes nothing, it refuses a cloud database (as scripts/seed-demo.ts does) and runs only in demo
+// store, a second run adds no row, it refuses a cloud database (as scripts/seed-demo.ts does) and runs only in demo
 // mode. Read back through the store, each seeded launch equals the values derived by hand in fixtures/demo/DERIVATION.md
 // (the same `expect` that `npm run launch:demo` and tests/launch/demo-seed.test.ts check against the engines).
 import { spawnSync } from 'node:child_process';
@@ -59,7 +59,7 @@ async function storeView(slug: string, launchId: string, expectSlip: unknown) {
 }
 
 describe('seed:launch', () => {
-  it('seeds the demo through the store, and a second run changes nothing', async () => {
+  it('seeds the demo through the store, and a second run adds no row', async () => {
     const first = await seedLaunch();
     const after = await counts();
     expect(after).toMatchObject({ orgs: 1, users: 9, memberships: 9, launches: 4, events: 58, people: 12 });

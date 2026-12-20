@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 // engines. The tour submits nothing, so it can run again on the same database; the slip simulator writes nothing.
 // Seeded as a child process, as e2e/demo.spec.ts does: the seed imports the app, which Playwright's loader cannot (F-08).
 test.beforeAll(() => {
+  test.setTimeout(240_000); // two seed processes; the first appends 58 events, each replaying its launch's log
   execSync('npm run seed:launch:test', { stdio: 'pipe' });
   execSync('npm run seed:launch:test', { stdio: 'pipe' }); // idempotent: the second run appends nothing
 });
@@ -112,6 +113,9 @@ test('the demo tour (docs/DEMO.md) on the seeded Quobble & Fenn launches', async
   await open(page, 'Tindle 2 partner edition');
   await expect(overall(page)).toHaveAttribute('data-status', 'ready');
   await expect(gate(page, 't30')).toHaveAttribute('data-status', 'met');
+  await ws(page, 'legal').getByRole('link', { name: 'Legal' }).click();
+  await expect(page.locator('tr[data-task="legal.trademark"]')).toContainText('25 days left');
+  await expect(page.locator('tr[data-task="legal.trademark"]')).toContainText('The examiner raised an objection; the filing needs a reply before registration.');
   await open(page, 'Tindle 2 partner edition', 'Schedule');
   await expect(page.locator('tr[data-task="legal.trademark"]')).toContainText('yes'); // on the critical path
   await expect(asOf(page, 'earliest')).toHaveText('2027-04-02');

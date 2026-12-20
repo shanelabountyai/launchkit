@@ -47,7 +47,7 @@ On "Your orgs", follow **Quobble & Fenn**. The org home opens the launch list.
 
 - **Board.** Overall **Ready**; not ready: none; at risk: none. All six workstreams are Ready with "No reason
   applies." Product marketing is 50% done (`launch:demo` prints `5000 bps (50%)`); the other five are 0%. All four gates (T-30, T-14, T-7, Launch day) are **Upcoming**: the first falls after 2027-03-08.
-- **Schedule.** As of 2027-03-08: earliest launch **2027-03-28**, slack **22 days**, launch must move **no**. Critical
+- **Schedule.** As of 2027-03-08: earliest launch **2027-03-28**, slack **22 days**, launch must move **no** (`launch:demo`: 0 days). Critical
   path: pmm.messaging → web.page_build → web.qa. Late: none.
 - **Trail.** "14 events: 13 applied, 1 refused." The refused one is #14: Lucia Farrant (Accountable for Web) tried to
   update a Product marketing task, "Refused: your launch role may not do this (NOT_PERMITTED)". It changed nothing,
@@ -72,8 +72,9 @@ On "Your orgs", follow **Quobble & Fenn**. The org home opens the launch list.
 ### 5. "Tindle 2 partner edition": the launch must move
 
 - **Board.** Overall **Ready**, and T-30 is Met. Nothing is overdue today.
-- **Schedule.** legal.trademark has 25 days left (Ines's note: "The examiner raised an objection; the filing needs a
-  reply before registration."). Earliest launch **2027-04-02**, slack **-5 days**, launch must move **5 days**.
+- **Legal's page** (follow "Legal" on the board): legal.trademark is In progress with 25 days left, and Ines's note
+  reads "The examiner raised an objection; the filing needs a reply before registration."
+- **Schedule.** Earliest launch **2027-04-02**, slack **-5 days**, launch must move **5 days**.
   Critical path: **legal.trademark** alone. Late: legal.trademark 18 days.
 - **Slip simulator.** Choose "The launch date moves to a date", date **2027-04-02**, **Simulate**. The page answers
   "The launch date holds: the launch does not need to move." Earliest launch 2027-04-02, slack 0 days (was -5 days).

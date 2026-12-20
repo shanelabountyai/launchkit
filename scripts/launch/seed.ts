@@ -20,7 +20,7 @@ import { type DemoLaunch, demo } from './demo';
 // copied in as version 1 by the store on the first create (D-043); the seed then saves the illustrative assist document
 // and an `edge` document that pins the demo's day (PHASE-4-PLAN decision 2 (a); honoured only while DEMO_MODE=1, D-067).
 //
-// Idempotent: a second run changes nothing. It refuses a cloud database (the guard in `@/core/db`, as
+// Idempotent: a second run adds no row (it rewrites the people's names and demo TOTP fields, as seed-demo.ts does). It refuses a cloud database (the guard in `@/core/db`, as
 // scripts/seed-demo.ts does), refuses to run without DEMO_MODE=1, and refuses a half-seeded org rather than guess.
 
 const MINUTE = 60_000;
@@ -112,6 +112,8 @@ export async function seedLaunch(): Promise<string[]> {
   if (existing.length === 0) {
     const edge = await latestDoc('edge');
     if (edge && (edge.document as { as_of?: string }).as_of) throw new SeedRefused(`${demo.org.slug} already pins a day but has no demo launch, so the history cannot be dated. ${reset}`);
+    // The events are dated at noon UTC; a non-zero org offset would move some of them to another day.
+    if (edge && ((edge.document as { utc_offset_minutes?: number }).utc_offset_minutes ?? 0) !== 0) throw new SeedRefused(`${demo.org.slug} has a non-zero UTC offset; the demo history is dated in UTC. ${reset}`);
     for (const l of demo.launches) {
       const id = await seedOne(l, ctx, ids);
       printed.push(`launch "${names[demo.launches.indexOf(l)]}" ${id}: ${l.events.length} events appended`);
@@ -121,7 +123,8 @@ export async function seedLaunch(): Promise<string[]> {
   } else {
     for (const l of demo.launches) {
       const name = names[demo.launches.indexOf(l)]!;
-      const row = existing.find((x) => x.name === name)!;
+      const row = existing.find((x) => x.name === name);
+      if (!row) throw new SeedRefused(`${demo.org.slug} has launches with demo names but not "${name}". ${reset}`);
       if (row.events < l.events.length) throw new SeedRefused(`"${name}" has ${row.events} of its ${l.events.length} events: a run stopped part-way. ${reset}`);
       printed.push(`launch "${name}" ${row.id}: already seeded (${row.events} events; nothing appended)`);
     }

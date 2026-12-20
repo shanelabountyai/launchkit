@@ -66,7 +66,7 @@ npm run dev           # then open /demo on the address it prints
   uploads its own versions; a launch pins the versions it was created with.
 - **One store** (`src/app/o/[org]/launches/store.ts`) turns rows into engine inputs and back. A launch stores its
   events, never its state, readiness, due dates or critical path; each read replays the log. A database trigger refuses
-  any update or delete of an event, and every accepted event writes an audit row in the same transaction.
+  any update of an event, and any delete except the cascade of a deleted org, and every accepted event writes an audit row in the same transaction.
 - **Pages** under `src/app/o/[org]/launches/`: the launch list, a create form, the board, a page per workstream (tasks,
   RACI, the labelled assist draft), the schedule with the slip simulator, the go/no-go meeting, the audit trail, and the
   templates and configuration. A form appears only when the lifecycle engine would not refuse that person for their
@@ -100,7 +100,7 @@ rules fit a real launch team ([PRD section 17](docs/launchkit/PRD.md)).
 
 | Command | What it does |
 |---|---|
-| `npm run seed:launch` | the Quobble & Fenn demo (needs `DEMO_MODE=1`, which the script sets); idempotent; refuses a cloud database |
+| `npm run seed:launch` | the Quobble & Fenn demo (needs `DEMO_MODE=1`, which the script sets); a second run adds nothing; refuses a cloud database |
 | `npm run launch:demo` | replays the demo launches through the engines and prints every number `docs/DEMO.md` uses; exits 1 on a difference |
 | `npm run launch:eval` | every golden case, one line each, then totals; exits 1 on a difference |
 | `npm run test:launch` | the engine tests (no database) |
@@ -110,7 +110,7 @@ rules fit a real launch team ([PRD section 17](docs/launchkit/PRD.md)).
 | `npm run test:e2e` | Playwright against a production build |
 | `npm run lint` / `typecheck` / `build` | ESLint, `tsc`, `next build` |
 | `npm run foundation:drift` | fails if a template-owned file was edited |
-| `npm run foundation:status` | the template release in use against the latest (`current v1.7.0, latest v1.7.0` on 2026-12-20) |
+| `npm run foundation:status` | the template release in use against the latest tag it can see. On 2026-12-20 it printed `current v1.7.0, latest v1.7.0`, but with no `template` remote it compares local tags only; `git ls-remote --tags` on saas-foundation listed v1.7.0 as its newest tag the same day |
 
 ## Documents
 

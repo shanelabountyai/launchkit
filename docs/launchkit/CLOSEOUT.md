@@ -50,7 +50,8 @@ D-052, so these ran only in GitHub Actions on PostgreSQL 17):
 
 **The foundation.** `npm run foundation:drift` prints `clean against v1.7.0 (modules removed: billing)`: no
 template-owned file was edited in any phase. `npm run foundation:status` printed `current v1.7.0, latest v1.7.0` on
-2026-12-20. CI's `modules-removed` job (the tree builds with `notifications`, `sso` and `apikeys` deleted) succeeded
+2026-12-20; with no `template` remote it compares local tags only, so `git ls-remote --tags` on saas-foundation was
+also read the same day: its newest tag is v1.7.0. CI's `modules-removed` job (the tree builds with `notifications`, `sso` and `apikeys` deleted) succeeded
 on every phase.
 
 ## What was not verified
