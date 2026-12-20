@@ -92,7 +92,11 @@ const list = (xs: readonly string[]) => (xs.length ? xs.join(', ') : 'none');
 
 function report() {
   const runs = runDemo();
-  const lines: string[] = [`launch:demo: Quobble & Fenn (invented), ${demo.launches.length} launches, read on the pinned day ${demo.today}. Illustrative data only.`];
+  const lines: string[] = [
+    `launch:demo: ${demo.org.name} (invented, org ${demo.org.slug}), ${demo.launches.length} launches, read on the pinned day ${demo.today}. Illustrative data only.`,
+    `people: ${demo.people.length}, all invented, on example.com:`,
+    ...demo.people.map((p) => `  ${p.id.padEnd(8)} ${p.name.padEnd(16)} ${p.email.padEnd(30)} ${p.role.padEnd(7)} ${p.persona}`),
+  ];
   for (const { l, r, out, problems } of runs) {
     const t = templates[l.template]!;
     const tr = out.trail as { events: number; applied: number; refused: number };
@@ -104,6 +108,8 @@ function report() {
     for (const x of r.log.filter((x) => x.code !== 'OK')) {
       lines.push(`      refused #${x.seq} ${x.type} by ${x.actor} on ${x.on}: ${x.code}${x.details.length ? ` [${x.details.map((d) => (d.items.length ? `${d.code} ${d.items.join(', ')}` : d.code)).join('; ')}]` : ''}`);
     }
+    const open = t.order.filter((k) => r.tasks[k]!.status !== 'done' && r.tasks[k]!.remaining_days !== undefined);
+    if (open.length) lines.push(`      days left: ${open.map((k) => `${k} ${days(r.tasks[k]!.remaining_days!)}`).join(', ')}`);
     lines.push(`      readiness: overall ${rd.overall}; not ready: ${list(rd.not_ready)}; at risk: ${list(rd.at_risk)}`);
     for (const w of rd.workstreams) {
       const reasons = w.reasons.map((x) => `${x.code}${x.items.length ? ` [${x.items.join(', ')}]` : ''}`).join('; ');
