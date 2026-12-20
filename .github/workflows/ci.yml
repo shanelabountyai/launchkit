@@ -50,6 +50,7 @@ jobs:
       - run: npm run launch:lint
       - run: npm run fixtures:check
       - run: npm run launch:eval
+      - run: npm run launch:demo # Phase 4: the demo launches against their hand derivation
       - run: npm run test:launch
       - run: createdb launchkit_test
       - run: npx prisma migrate deploy
