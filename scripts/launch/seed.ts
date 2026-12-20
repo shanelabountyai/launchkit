@@ -4,7 +4,7 @@ import type { OrgCtx } from '@/core/authz/guards';
 import { sealSecret } from '@/core/auth/secret-box';
 import { now } from '@/core/clock';
 import { db } from '@/core/db'; // importing it is what refuses a cloud database (INV-18, INV-27)
-import { asSystem, withOrg } from '@/core/db/rls';
+import { withOrg } from '@/core/db/rls';
 import { env } from '@/core/env';
 import type { EventType } from '@/lib/launch';
 import assistDefault from '../../config/launchkit/assist.json';
@@ -23,7 +23,6 @@ import { type DemoLaunch, demo } from './demo';
 // Idempotent: a second run changes nothing. It refuses a cloud database (the guard in `@/core/db`, as
 // scripts/seed-demo.ts does), refuses to run without DEMO_MODE=1, and refuses a half-seeded org rather than guess.
 
-type Sys = Parameters<Parameters<typeof asSystem>[0]>[0];
 const MINUTE = 60_000;
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
 
@@ -38,8 +37,10 @@ function ctxFor(orgId: string, slug: string, p: { userId: string; email: string;
   };
 }
 
-async function upsertPeople(sys: Sys) {
-  const org = await sys.org.upsert({ where: { slug: demo.org.slug }, create: { slug: demo.org.slug, name: demo.org.name }, update: {} });
+/** The org and its people. One org only, so no system client (INV-32): Org and User carry no org policy, and each
+ *  membership is written inside `withOrg`, as the app role under RLS enforce needs. */
+async function upsertPeople() {
+  const org = await db.org.upsert({ where: { slug: demo.org.slug }, create: { slug: demo.org.slug, name: demo.org.name }, update: {} });
   const ids = new Map<string, { userId: string; email: string; role: OrgCtx['role'] }>();
   for (const p of demo.people) {
     const mfa = p.role !== 'member'; // owners and admins are TOTP-enrolled, as the guard requires (scripts/seed-demo.ts)
@@ -48,12 +49,14 @@ async function upsertPeople(sys: Sys) {
       name: p.name,
       ...(mfa && { totpSecretSealed: sealSecret(DEMO_TOTP_SECRET, 'totp'), totpEnrolledAt: now(), totpLastStep: null }),
     };
-    const user = await sys.user.upsert({ where: { email: p.email }, create: { email: p.email, ...data }, update: data });
-    await sys.membership.upsert({
-      where: { orgId_userId: { orgId: org.id, userId: user.id } },
-      create: { orgId: org.id, userId: user.id, role: p.role },
-      update: { role: p.role },
-    });
+    const user = await db.user.upsert({ where: { email: p.email }, create: { email: p.email, ...data }, update: data });
+    await withOrg({ orgId: org.id }, (tx) =>
+      tx.membership.upsert({
+        where: { orgId_userId: { orgId: org.id, userId: user.id } },
+        create: { orgId: org.id, userId: user.id, role: p.role },
+        update: { role: p.role },
+      }),
+    );
     ids.set(p.id, { userId: user.id, email: p.email, role: p.role });
   }
   return { orgId: org.id, ids };
@@ -91,7 +94,7 @@ async function seedOne(l: DemoLaunch, ctx: Map<string, OrgCtx>, ids: Map<string,
 
 export async function seedLaunch(): Promise<string[]> {
   if (env.DEMO_MODE !== '1') throw new SeedRefused('seed:launch needs DEMO_MODE=1: the demo pins its day in the edge document, which is honoured only in demo mode (D-067).');
-  const { orgId, ids } = await asSystem(upsertPeople);
+  const { orgId, ids } = await upsertPeople();
   const ctx = new Map([...ids].map(([id, p]) => [id, ctxFor(orgId, demo.org.slug, p)]));
   const lead = ctx.get('p.imani')!;
   const names = demo.launches.map((l) => (l.events[0]!.payload as { name: string }).name);
