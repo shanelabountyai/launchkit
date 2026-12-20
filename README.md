@@ -11,113 +11,119 @@ simulator what moves when a date moves. Built by Lab Intelligence.
 > The optional AI assist runs against a fake model with a fixture response and a template fallback: this repository
 > makes no model call and holds no API key.
 
-**Status (2026-12-08): specified, not built.** The PRD (`docs/launchkit/PRD.md`, 36 worked examples) and the plan
-(`docs/launchkit/IMPLEMENTATION_PLAN.md`) are written. Phase 0 (the clone) is done; Phase 1 (pure engines and golden
-fixtures) is on its own pull request. There is no launchkit page yet. Port 9500.
+**Numbers on this page.** Each count, date and figure was printed by the command named beside it. Version numbers
+(Next.js 16, Postgres 17, Node 22, saas-foundation v1.7.0) name the stack in `package.json` and `FOUNDATION_VERSION`;
+"Tindle 2" is an invented product's name. Nothing here is a statistic about launches.
 
-Everything below this line is the saas-foundation template's README, kept until the product exists to describe.
+## At a glance
 
----
+- **Who it is for.** Inside the product: a launch lead running a launch across several teams, the workstream owners
+  doing the work, the executive sponsor who owns the outcome, and the approver who makes the go/no-go call. Reading
+  the repository: hiring managers for senior marketing-operations and applied-AI roles, and Lab Intelligence prospects.
+- **What was decided.** A launch is built from a versioned template (workstreams, tasks with durations, due offsets and
+  dependencies, gates with criteria). Each workstream names its Accountable. Readiness is computed on read by rules whose
+  severities are data. Every change is an event in an append-only log, refused attempts included, and the launch's
+  state is replayed from it. The go/no-go decision is checked against a policy held as data; a person decides. The
+  decisions and their reasons are in [`docs/launchkit/DECISIONS.md`](docs/launchkit/DECISIONS.md).
+- **What was left out.** Working-day calendars and holidays, resource levelling, budgets, attachments, integrations,
+  notifications that leave the app, and any live model call ([PRD section 16](docs/launchkit/PRD.md)).
+- **The journey.** The lead creates a launch from a template, names a sponsor and an approver, and fills the RACI.
+  Owners move their tasks and leave notes. The board shows each workstream as ready, at risk or not ready with the
+  reasons, and each gate as upcoming, met, met late or unmet. The schedule shows the critical path and what will be
+  late; the slip simulator answers "if this moves, what moves with it?" without saving anything. The lead opens the
+  go/no-go meeting, each Accountable votes, and the approver decides; a decision that breaks the policy is refused
+  with its reasons and stays in the trail.
+- **Why someone comes back in week three.** The board, the gates and the critical path are the agenda for the weekly
+  launch meeting, and each owner's status and reasons are on the page the sponsor reads.
+- **Design.** Plain, table-first pages; status is always a word, never colour alone; light and dark; usable on a
+  phone ([`docs/launchkit/DESIGN-BRIEF.md`](docs/launchkit/DESIGN-BRIEF.md)).
+- **The thesis it serves.** Shane's position, stated as a position and not as a finding: launches and AI projects fail
+  on people and process, not technology. launchkit does not prove it. It writes the people-and-process side of a
+  launch down as rules a team would have to agree on: who is accountable, what "ready" means, what blocks a go.
 
-> Cloned from saas-foundation v1.7.0. Port 9500. Upgrade with `npm run foundation:status`; template-owned paths are listed in the template's plan §3.2.
+## See it
 
-A Next.js 16 + Prisma 7 + Postgres template with the parts every multi-tenant app rebuilds: magic-link sign-in with TOTP,
-orgs and roles, one authorization path, an append-only audit log, share links, cron, and optional billing (Stripe) and
-notifications (SMS). Its safety rules are executable: `tests/invariants/` holds INV-01 to INV-28, and CI fails if one breaks.
-
-Design and decisions: `FOUNDATION_SPEC.md`. Milestones and the sync model: `IMPLEMENTATION_PLAN.md`. Releases: `CHANGELOG.md`. Clones: `CLONES.md`.
-
-## Quickstart (about 10 minutes)
-
-Needs Node 22 and a local Postgres 17 you can create databases in (Homebrew `postgresql@17` works with no password).
+[`docs/DEMO.md`](docs/DEMO.md) is a click-through of the invented company Quobble & Fenn: `npm run launch:demo` prints
+**4 launches, 58 events (56 applied, 2 refused)** and **9** invented people, read on the pinned day **2027-03-08**. One
+launch is ready, one at risk, one must move (the schedule says "Launch must move 5 days"), and one is in a go/no-go
+meeting with a refused decision in its trail. The same tour runs in CI as `e2e/launch-demo.spec.ts`.
 
 ```bash
-git clone git@github.com:shanelabountyai/saas-foundation.git my-app
-cd my-app
-git remote rename origin template
-git checkout -B main v1.0.0   # -B: a fresh clone already has a main
 npm ci
-npm run new-project -- my-app 4200   # name and port; rewrites package.json, CI, Playwright, README
-npm run db:setup                     # creates my_app and my_app_test, writes .env.local and .env.test, migrates both
-npm run seed:demo                    # two orgs, owner/admin/member each; owners and admins have TOTP
-npm run dev                          # http://localhost:4200/demo
+npm run db:setup      # local Postgres 17: creates the databases and .env.local (which sets DEMO_MODE=1)
+npm run seed:launch   # the demo org; idempotent; refuses a cloud database
+npm run dev           # then open /demo on the address it prints
 ```
 
-**Do not use GitHub's "Use this template" button.** It drops the shared history, so later fixes can't be merged.
-Working on the template itself: `npm run dev:template` serves on :4100.
+## How it works
 
-`db:setup` never overwrites an existing `.env.*` and never prints a value. It uses your OS user against `localhost:5432`;
-set `PGUSER`/`PGPASSWORD` or `LOCAL_PG_URL_BASE` for a different Postgres. Real keys (Resend, Stripe, Twilio) are optional
-and go in `.env.local`; without them email is captured in the database, billing uses a mock, and SMS is off.
+- **Pure engines** in `src/lib/launch/` (`npm run launch:lint` prints "13 files under src/lib/launch, 0 problems"):
+  template validation and the dependency graph, readiness, gates, the schedule and slip simulator, the decision checks,
+  the lifecycle replay and the fake assist. They import only each other and `zod`, take "today" as an argument, use
+  whole calendar days as integers and basis points for shares, and never read a clock, the network or a database.
+- **Rules as data** in `config/launchkit/`: illustrative templates (a product launch, and a small one for the lifecycle
+  examples), the readiness severities, the decision policy, the assist's word list and the org's day offset. An org
+  uploads its own versions; a launch pins the versions it was created with.
+- **One store** (`src/app/o/[org]/launches/store.ts`) turns rows into engine inputs and back. A launch stores its
+  events, never its state, readiness, due dates or critical path; each read replays the log. A database trigger refuses
+  any update or delete of an event, and every accepted event writes an audit row in the same transaction.
+- **Pages** under `src/app/o/[org]/launches/`: the launch list, a create form, the board, a page per workstream (tasks,
+  RACI, the labelled assist draft), the schedule with the slip simulator, the go/no-go meeting, the audit trail, and the
+  templates and configuration. A form appears only when the lifecycle engine would not refuse that person for their
+  launch role in that state.
+- **The assist** drafts a workstream's status summary from its counts and notes, through a `FakeModel` that returns a
+  stored fixture response or nothing, with a template fallback. It is off until an org saves an assist document, it
+  is labelled "Draft from a fake model (fixture)" or "Template summary", and it never sets a status, vote, decision or
+  date.
 
-### Row-level security on Neon (optional, `RLS_MODE=enforce`)
+## What was checked, and how
 
-`db:setup` gives you two roles locally: the owner (`DATABASE_URL` while RLS is off, `DATABASE_URL_SYSTEM`, `DIRECT_URL`) and
-`<name>_app_rw` with `NOBYPASSRLS` (`DATABASE_URL_APP_RW`). To enforce locally, set `DATABASE_URL` to the app_rw URL and
-`RLS_MODE=enforce` together: app_rw with RLS off sees no org rows, because off mode sets no org. On Neon, the role the console creates is a `neon_superuser` with `BYPASSRLS`, so the app role is made
-in SQL, as the owner, on the branch:
+| Check | Command | Printed at the Phase 4 head |
+|---|---|---|
+| The PRD's worked examples, derived by hand, as golden cases | `npm run launch:eval` | `36 cases, 36 match, 0 differ` |
+| The demo launches against their hand derivation | `npm run launch:demo` | `4 launches, 58 events (56 applied, 2 refused); 4 match the hand derivation, 0 differ` |
+| Engine and page-helper tests (no database) | `npm run test:launch` | `Tests  985 passed (985)` |
+| No forbidden import or token in the engines | `npm run launch:lint` | `13 files under src/lib/launch, 0 problems` |
+| The golden fixtures match their hashed manifest | `npm run fixtures:check` | `9 files, 0 problems` |
+| No template-owned file edited | `npm run foundation:drift` | `clean against v1.7.0 (modules removed: billing)` |
 
-```sql
-CREATE ROLE app_rw LOGIN PASSWORD '<generate one>' NOBYPASSRLS NOSUPERUSER;
-GRANT USAGE ON SCHEMA public TO app_rw;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_rw;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_rw;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_rw;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO app_rw;
-```
+The database tests, the build and the Playwright tests (the lifecycle through the pages, the slip simulator, every
+launch page at a phone width in light and dark with axe-core's default rules, and the demo tour) run in CI; their
+results for each phase are in [`NEXT.md`](NEXT.md) and the pull requests. What was not verified, including the
+row-level-security enforce leg and any screen-reader or keyboard walk-through, is in
+[`docs/launchkit/CLOSEOUT.md`](docs/launchkit/CLOSEOUT.md).
 
-Then in Vercel: `DATABASE_URL` = app_rw through the pooler (`-pooler` host), `DATABASE_URL_SYSTEM` = the owner through the pooler,
-`DIRECT_URL` = the owner without the pooler, `RLS_MODE=enforce`. Run `npm run rls:policies` once for your own org-owned models and
-commit the migration; INV-30 fails until you do. The pooler accepts an SQL-created role (spike S4a ran through it).
+A passing test shows that the code does what the PRD's rules say on the cases written down. It does not show that the
+rules fit a real launch team ([PRD section 17](docs/launchkit/PRD.md)).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm test` | vitest against the local test database: unit, integration and all invariants |
-| `npm run test:e2e` | Playwright against a production build (`E2E_DEV=1` runs the dev server for debugging one spec) |
-| `npm run lint` / `typecheck` | ESLint (including the core-boundary rule) and `tsc` |
-| `npm run db:migrate` | create a migration in dev; `db:migrate:test` applies to the test database |
-| `npm run seed:demo` | idempotent demo accounts; refuses a cloud database |
-| `npm run foundation:drift` | in a clone: fails if a template-owned file was edited |
-| `npm run foundation:status` | in a clone: current vs latest release, and any `security:` changelog entries between |
-| `npm run foundation:check-modules` | builds a scratch copy with both modules deleted (CI runs it) |
+| `npm run seed:launch` | the Quobble & Fenn demo (needs `DEMO_MODE=1`, which the script sets); idempotent; refuses a cloud database |
+| `npm run launch:demo` | replays the demo launches through the engines and prints every number `docs/DEMO.md` uses; exits 1 on a difference |
+| `npm run launch:eval` | every golden case, one line each, then totals; exits 1 on a difference |
+| `npm run test:launch` | the engine tests (no database) |
+| `npm run launch:lint` | fails on a forbidden import or token under `src/lib/launch/` |
+| `npm run fixtures:check` | the golden fixtures against their manifest |
+| `npm test` | vitest against the local test database: unit, integration and the foundation's invariants |
+| `npm run test:e2e` | Playwright against a production build |
+| `npm run lint` / `typecheck` / `build` | ESLint, `tsc`, `next build` |
+| `npm run foundation:drift` | fails if a template-owned file was edited |
+| `npm run foundation:status` | the template release in use against the latest (`current v1.7.0, latest v1.7.0` on 2026-12-20) |
 
-## Layout
+## Documents
 
-- `src/core/`: env, db, auth, tenancy, authz, audit, tokens, email, share links, cron. Never imports from `src/modules` or `src/app` (lint-enforced).
-- `src/modules/{billing,notifications}/`: optional, deletable.
-- `src/app/`: routes. `src/app/cron-jobs.ts` is where a clone adds its own cron work. `src/app/org-hooks.ts` holds the
-  clone's org hooks: `beforeOrgDelete` (runs before an org is deleted; throwing stops it) and `filterListedOrgs` (which of a
-  user's orgs `/onboarding` and `/demo` list; default all, and it can only hide, never add — D-22).
-- `prisma/schema/`: `core.prisma` plus one file per module. A clone's tables get their own file and migrations.
-- `tests/invariants/`: the security rules as tests. `tests/fixtures/app.ts` holds a clone's harness rows.
+- [`docs/launchkit/PRD.md`](docs/launchkit/PRD.md): the rules and the worked examples.
+- [`docs/launchkit/DECISIONS.md`](docs/launchkit/DECISIONS.md): every call made, with the option not taken. It outranks the PRD.
+- [`docs/launchkit/IMPLEMENTATION_PLAN.md`](docs/launchkit/IMPLEMENTATION_PLAN.md) and the phase plans beside it.
+- [`docs/launchkit/CLOSEOUT.md`](docs/launchkit/CLOSEOUT.md): what was built, what was verified and how, what was not.
+- [`NEXT.md`](NEXT.md): the session log, newest first.
 
-## Removing a module
+## Built on saas-foundation
 
-Delete the paths listed for it in `scripts/foundation-modules.ts`, and the lines marked `// billing` or `// notifications`
-(`{/* billing */}` in `layout.tsx`) in `prisma/schema/core.prisma`, `src/app/cron-jobs.ts` and `src/app/o/[org]/layout.tsx` —
-that includes the module's nav link, so it goes with the rest.
-`foundation:check-modules` does exactly this in a scratch copy (`removeModule()` in `scripts/foundation-modules.ts`) and
-requires validate, typecheck, the module-tooling unit tests, build and drift to pass.
-The module's tables stay in the migration history; drop them with a clone migration if you want them gone. Date that
-migration after the template's newest migration: the RLS policy migrations up to `20261108000002` `ALTER` module tables
-unguarded. Policy migrations from 1.6.2 on skip a module table that no longer exists.
-
-If your own code imports a module outside the marked lines (a clone's own routes or lib files, not just
-`cron-jobs.ts`/`org-hooks.ts`), list it in `src/app/required-modules.ts`. `check-modules` leaves a required module in
-place and still removes the rest.
-
-## Staying current
-
-Template-owned paths (core, modules, invariants, security routes) are never edited in a clone, so `git merge vX.Y.Z` is clean.
-An urgent local patch goes in `FOUNDATION_PATCHES.md` as `` `path` `hash` — reason `` (drift prints the hash to paste in) and moves upstream at the next release. The excuse stops matching, and drift fails again, once that path changes further.
-Upgrade steps and versioning rules: `IMPLEMENTATION_PLAN.md` §3.3.
-
-## Not included
-
-Legal pages are stubs (`/legal/privacy`, `/legal/terms`) and are not legal advice. There is no audit-log viewer and no
-`/o/[org]/settings/security` page yet.
-
-No cookie banner: the foundation sets only strictly necessary cookies (`session`, `totp_pending`), and those need no consent.
-If you add analytics, ads or any other non-essential tracker, you need consent first (spec D-20).
+A tree copy of saas-foundation v1.7.0 (Next.js 16, Prisma 7, PostgreSQL 17, vitest, Playwright, Node 22), with no
+shared git history: magic-link sign-in with TOTP, orgs and roles, one authorization path, row-level security, an
+append-only audit log. `billing` is removed; `notifications`, `sso` and `apikeys` are kept and unwired. Template-owned
+paths are never edited (`npm run foundation:drift`). The template's own documents stay as they came:
+`FOUNDATION_SPEC.md`, `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`, `BACKLOG.md`.
