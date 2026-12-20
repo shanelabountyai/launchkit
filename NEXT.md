@@ -1,5 +1,64 @@
 # NEXT
 
+## ▶ 2026-12-20 (cloud, scheduled, unattended): Phase 4 built on `phase-4` (draft PR #5 → `main`). Demo seed, e2e and closeout. **Stopped after step 4.7. No migration, no dependency, no template file. Not deployed.**
+
+A re-run: the 2026-12-17 Phase 4 run ended after about 20 seconds with no branch or PR. Start conditions held (D-069): CI on `main` `2229b13` succeeded (run 49656823513: vitest `1387 passed | 25 skipped`, Playwright `18 passed`); `foundation:status` printed `current v1.7.0, latest v1.7.0` and `git ls-remote --tags` on saas-foundation lists v1.7.0 as its newest tag. Model: `claude-opus-5-5` (Shane chose Opus).
+
+**Built** (PHASE-4-PLAN 4.1 to 4.7, fixtures first):
+
+- **4.2 first:** `fixtures/demo/launches.json` (9 invented people, 4 launches, 58 events, the pinned day 2027-03-08, expected values) and `fixtures/demo/DERIVATION.md` (every value derived by hand), committed before any replay or seed. `npm run launch:demo` (`scripts/launch/demo.ts`) replays them through the engines and compares: **4 of 4 matched on the first run**. `tests/launch/demo-seed.test.ts` (8 tests). CI step added.
+- **4.1** `npm run seed:launch` (`scripts/launch/seed.ts`): the Quobble & Fenn org, its people as `isDemo` users, the 4 launches event by event through `createLaunch`/`appendEvent`, each stored code checked, then the assist document and the `edge` pin. Idempotent (adds no row on a second run); refuses a cloud database, a run without `DEMO_MODE=1`, and a half-seeded org. `tests/integration/launch-seed.test.ts` (6 tests).
+- **4.3** `docs/DEMO.md`: the tour of the 4 launches as the lead, then the approver, an Accountable and the sponsor; every number printed by `npm run launch:demo`.
+- **4.4** `e2e/launch-demo.spec.ts`: the tour end to end on seeded data, signing in through `/demo`; submits nothing.
+- **4.5** `README.md` rewritten around the product; scope-honesty block verbatim (string comparison with PRD lines 9–14).
+- **4.6** `docs/launchkit/CLOSEOUT.md`.
+- **4.7** this entry; D-069 to D-077.
+
+**Exit criteria (IMPLEMENTATION_PLAN Phase 4):**
+
+1. **`seed:launch` is idempotent and refuses a cloud database: met.** `launch-seed.test.ts` passed 6 of 6 in CI (runs 50635948764 and 50636505271): every count equal after a second run; the cloud refusal (`Refusing a cloud database`) and the demo-mode refusal from spawned runs. The e2e also seeds twice.
+2. **The demo works end to end in e2e: met.** `e2e/launch-demo.spec.ts` passed in CI runs 50636505271 (`bf75936`) and 50637599511 (`9952b0d`), each `19 passed`.
+3. **Every number in README and DEMO.md printed by a named command: met.** `launch:demo`, `launch:eval`, `test:launch`, `launch:lint`, `fixtures:check`, `foundation:drift`, `foundation:status` (with its local-tags caveat), each named beside its number.
+4. **Full gate green in CI: met** at `9952b0d` (run 50637599511): `ci (off)` and `modules-removed` both succeeded.
+
+**CI on PR #5:**
+
+| Head | `ci (off)` | `modules-removed` | Notes |
+|---|---|---|---|
+| `8b03fcf` (run 50635948764) | failure | success | INV-32: `scripts/launch/seed.ts` called `asSystem` (1 of 1426 tests). Fixed in `bf75936` without editing the template (D-074). `launch-seed` 6/6 passed. |
+| `bf75936` (run 50636505271) | success | success | launch:demo 4/4 · test:launch 985 · launch-seed 6/6 · vitest `1401 passed \| 25 skipped (1426)` · Playwright `19 passed` (incl. launch-demo) |
+| `9952b0d` (run 50637599511, review fixes) | success | success | launch:eval 36/36 · launch:demo 4/4 · test:launch 985 · launch-seed 6/6 · vitest `1401 passed \| 25 skipped (1426)` · Playwright `19 passed` (incl. launch-demo with the Legal-page check). The docs-only commit after it (this entry, D-069 to D-077) runs CI again; its result is in the PR body. |
+
+**Review:** a fresh agent given the diff and PHASE-4-PLAN (D-077): 0 must-fix, 4 should-fixes (3 fixed, 1 recorded: the demo fixture is outside the golden manifest, D-071), 6 nits (fixed or resolved here). It re-derived launches 2 and 3 in full: no value differed.
+
+**Gate output, local (cloud session), `main` `2229b13` → `phase-4` `9952b0d`:**
+
+| Command | base exit | base printed | head exit | head printed |
+|---|---|---|---|---|
+| `npm ci` | 1 | `binaries.prisma.sh … 403 Forbidden` | — | not re-run (same lockfile; no stub, D-052) |
+| `npm run lint` | 0 | `✖ 1 problem (0 errors, 1 warning)` (template) | 0 | same |
+| `npm run typecheck` | 2 | 192 `error TS` | 2 | 192 (none in a new file; all from the missing client) |
+| `npm test` | 1 | `Test Files 42 failed \| 13 passed (55)`, `Tests 1070 passed` | 1 | `Test Files 43 failed \| 14 passed (57)`, `Tests 1078 passed` (+`launch-seed`, needs the client) |
+| `npm run build` | 1 | `Can't resolve '@/generated/prisma/client'` | 1 | same |
+| `npm run test:launch` | 0 | `Tests 977 passed (977)` | 0 | `Tests 985 passed (985)` |
+| `npm run launch:eval` | 0 | `36 cases, 36 match, 0 differ` | 0 | same |
+| `npm run launch:demo` | — | (new) | 0 | `4 launches, 58 events (56 applied, 2 refused); 4 match the hand derivation, 0 differ` |
+| `npm run launch:lint` | 0 | `13 files under src/lib/launch, 0 problems` | 0 | same |
+| `npm run fixtures:check` | 0 | `9 files, 0 problems` | 0 | same |
+| `npm run foundation:drift` | 0 | `clean against v1.7.0 (modules removed: billing)` | 0 | same |
+
+**Not verified:** the RLS enforce leg (never run; `RLS_ENFORCE=1` unset); a screen reader or keyboard walk-through; the seed, integration tests, build and Playwright in a cloud session (CI only); `foundation:check-modules` locally (no `rsync`; CI's `modules-removed` ran it). Full list: `docs/launchkit/CLOSEOUT.md`.
+
+**Decided:** D-069 to D-077. Defaults awaiting Shane: PHASE-4-PLAN's 4 (D-070) and the demo fixture outside the manifest (D-071).
+
+**You:**
+- **You:** review PR #5 and D-069 to D-077. It has no migration. This run does not merge its own PR (D-009); merge it, or let the merge loop do it if launchkit is on its list.
+- **You:** try the demo on your laptop: `npm run db:setup`, `npm run seed:launch`, `npm run dev`, `/demo` (`docs/DEMO.md`).
+- **You:** say whether `fixtures/demo/` should join the golden manifest (D-071).
+- **You:** say yes or no to `@axe-core/playwright` (D-061), and whether the demo-only pinned day stays (D-067).
+- **You:** consider setting `RLS_ENFORCE=1` once so the enforce leg runs.
+- **You:** optionally add a `template` remote (`git remote add template https://github.com/shanelabountyai/saas-foundation.git`) so `foundation:status` sees new releases.
+
 ## ▶ 2026-12-15 (cloud, scheduled, unattended): Phase 3 built on `phase-3` (draft PR #4 → `phase-2`). UI. **Stopped at the Phase 3 gate. No migration. Not deployed.**
 
 **Built** (PHASE-3-PLAN steps 3.0 to 3.9, one commit each, then review fixes):
