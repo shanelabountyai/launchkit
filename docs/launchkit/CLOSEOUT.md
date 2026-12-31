@@ -27,7 +27,7 @@ synthetic data only. Every number below was printed by the command or the CI run
   derivation, 0 differ`: the four demo launches, derived by hand in `fixtures/demo/DERIVATION.md` before they were
   replayed or seeded. All four matched on the first run (D-072). A planted wrong value made it print `1 differ` and
   exit 1.
-- `npm run test:launch` prints `Tests  985 passed (985)` at the Phase 4 head: the golden cases, a 900-cell lifecycle
+- `npm run test:launch` prints `Tests  1001 passed (1001)` at the Phase 4 head: the golden cases, a 900-cell lifecycle
   table, generated acyclic and cyclic graphs, schedule properties against a naive day-by-day walk, determinism under
   shuffles, the words for every code, and the demo comparison.
 - `npm run launch:lint` prints `13 files under src/lib/launch, 0 problems` (no clock, network, database, framework,

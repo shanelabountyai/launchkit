@@ -122,6 +122,38 @@ describe('seed:launch', () => {
     expect(r.stderr).toMatch(/Refusing a cloud database/);
   });
 
+  it('refuses a database the template guard does not know, before opening it (D-078)', () => {
+    const rest = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'VERCEL_ENV' && k !== 'ALLOW_CLOUD_DB')) as NodeJS.ProcessEnv;
+    const url = 'postgresql://u:p@db.example.com/db';
+    const r = spawnSync('npx', ['tsx', 'scripts/launch/seed.ts'], { encoding: 'utf8', env: { ...rest, DEMO_MODE: '1', DATABASE_URL: url, DATABASE_URL_SYSTEM: url, DIRECT_URL: url } });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/seed:launch refused: DATABASE_URL is not a database on this machine/);
+  });
+
+  it('refuses an org with a non-zero UTC offset and no demo launch, and writes no launch (D-074)', async () => {
+    const org = await db.org.create({ data: { slug: demo.org.slug, name: demo.org.name } });
+    await db.launchConfigVersion.create({ data: { orgId: org.id, kind: 'edge', version: 1, document: { utc_offset_minutes: 60 }, sha256: '0'.repeat(64), createdById: randomUUID() } });
+    await expect(seedLaunch()).rejects.toThrow(/has a non-zero UTC offset/);
+    expect(await db.launch.count()).toBe(0);
+  });
+
+  it('refuses an org a run left half-seeded: launches missing, or a log cut short (D-074)', async () => {
+    // Each partial run is a real one: the fixture is cut in memory, seeded, restored, and the seed is run again.
+    const launches = demo.launches;
+    const missing = launches.splice(1);
+    try { await seedLaunch(); } finally { launches.push(...missing); }
+    await expect(seedLaunch()).rejects.toThrow(/has 1 of the 4 demo launches: a run stopped part-way/);
+    expect(await db.launch.count()).toBe(1);
+
+    await resetAuthTables();
+    const last = launches.at(-1)!;
+    const tail = last.events.splice(-1);
+    try { await seedLaunch(); } finally { last.events.push(...tail); }
+    const events = await db.launchEvent.count();
+    await expect(seedLaunch()).rejects.toThrow(new RegExp(`has ${last.events.length - 1} of its ${last.events.length} events: a run stopped part-way`));
+    expect(await db.launchEvent.count()).toBe(events);
+  });
+
   it('refuses to run outside demo mode, before writing anything', () => {
     const rest = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'DEMO_MODE')) as NodeJS.ProcessEnv;
     const r = spawnSync('npx', ['tsx', 'scripts/launch/seed.ts'], { encoding: 'utf8', env: rest });

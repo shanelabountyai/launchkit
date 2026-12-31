@@ -51,7 +51,7 @@ meeting with a refused decision in its trail. The same tour runs in CI as `e2e/l
 ```bash
 npm ci
 npm run db:setup      # local Postgres 17: creates the databases and .env.local (which sets DEMO_MODE=1)
-npm run seed:launch   # the demo org; idempotent; refuses a cloud database
+npm run seed:launch   # the demo org; idempotent; refuses a database not on this machine
 npm run dev           # then open /demo on the address it prints
 ```
 
@@ -82,7 +82,7 @@ npm run dev           # then open /demo on the address it prints
 |---|---|---|
 | The PRD's worked examples, derived by hand, as golden cases | `npm run launch:eval` | `36 cases, 36 match, 0 differ` |
 | The demo launches against their hand derivation | `npm run launch:demo` | `4 launches, 58 events (56 applied, 2 refused); 4 match the hand derivation, 0 differ` |
-| Engine and page-helper tests (no database) | `npm run test:launch` | `Tests  985 passed (985)` |
+| Engine and page-helper tests (no database) | `npm run test:launch` | `Tests  1001 passed (1001)` |
 | No forbidden import or token in the engines | `npm run launch:lint` | `13 files under src/lib/launch, 0 problems` |
 | The golden fixtures match their hashed manifest | `npm run fixtures:check` | `9 files, 0 problems` |
 | No template-owned file edited | `npm run foundation:drift` | `clean against v1.7.0 (modules removed: billing)` |
@@ -100,7 +100,7 @@ rules fit a real launch team ([PRD section 17](docs/launchkit/PRD.md)).
 
 | Command | What it does |
 |---|---|
-| `npm run seed:launch` | the Quobble & Fenn demo (needs `DEMO_MODE=1`, which the script sets); a second run adds nothing; refuses a cloud database |
+| `npm run seed:launch` | the Quobble & Fenn demo (needs `DEMO_MODE=1`, which the script sets); a second run adds nothing; refuses a database not on this machine unless `ALLOW_CLOUD_DB=1` |
 | `npm run launch:demo` | replays the demo launches through the engines and prints every number `docs/DEMO.md` uses; exits 1 on a difference |
 | `npm run launch:eval` | every golden case, one line each, then totals; exits 1 on a difference |
 | `npm run test:launch` | the engine tests (no database) |

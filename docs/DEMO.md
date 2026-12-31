@@ -17,7 +17,7 @@ figures. The same tour runs in CI as `e2e/launch-demo.spec.ts`, on data written 
 ```bash
 npm ci
 npm run db:setup      # creates the databases and .env.local (which sets DEMO_MODE=1)
-npm run seed:launch   # the Quobble & Fenn demo; idempotent; refuses a cloud database
+npm run seed:launch   # the Quobble & Fenn demo; idempotent; refuses a database not on this machine
 npm run dev           # then open /demo on the address it prints
 ```
 
@@ -123,7 +123,7 @@ Anything submitted is appended to the launch's log, refused or not, and the log 
 - As Imani on "Tindle 2 partner edition", move the launch date for real, then compare the schedule with the simulator's
   answer above.
 
-To start again, delete the demo org (its launches and their events go with it; nothing else can delete an event) and
+To start again, delete the demo org (its launches and their events go with it; the trigger refuses any other `DELETE` of an event) and
 seed again:
 
 ```bash

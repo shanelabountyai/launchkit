@@ -11,6 +11,7 @@ import assistDefault from '../../config/launchkit/assist.json';
 import edgeDefault from '../../config/launchkit/edge.json';
 import { DEMO_TOTP_SECRET } from '../seed-demo';
 import { type DemoLaunch, demo } from './demo';
+import { nonLocalDatabase } from './local-db';
 
 // `npm run seed:launch` (PHASE-4-PLAN 4.1): the Quobble & Fenn demo org, its nine invented people on example.com as
 // `isDemo` users (so /demo can sign each of them in, PHASE-4-PLAN decision 1 (a)), and the four launches of
@@ -20,8 +21,9 @@ import { type DemoLaunch, demo } from './demo';
 // copied in as version 1 by the store on the first create (D-043); the seed then saves the illustrative assist document
 // and an `edge` document that pins the demo's day (PHASE-4-PLAN decision 2 (a); honoured only while DEMO_MODE=1, D-067).
 //
-// Idempotent: a second run adds no row (it rewrites the people's names and demo TOTP fields, as seed-demo.ts does). It refuses a cloud database (the guard in `@/core/db`, as
-// scripts/seed-demo.ts does), refuses to run without DEMO_MODE=1, and refuses a half-seeded org rather than guess.
+// Idempotent: a second run adds no row (it rewrites the people's names and demo TOTP fields, as seed-demo.ts does). It refuses
+// a cloud database (the guard in `@/core/db`, as scripts/seed-demo.ts does) and any other database not on this machine
+// (local-db.ts, D-078), refuses to run without DEMO_MODE=1, and refuses a half-seeded org rather than guess.
 
 const MINUTE = 60_000;
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
@@ -94,6 +96,8 @@ async function seedOne(l: DemoLaunch, ctx: Map<string, OrgCtx>, ids: Map<string,
 
 export async function seedLaunch(): Promise<string[]> {
   if (env.DEMO_MODE !== '1') throw new SeedRefused('seed:launch needs DEMO_MODE=1: the demo pins its day in the edge document, which is honoured only in demo mode (D-067).');
+  const remote = nonLocalDatabase(process.env);
+  if (remote) throw new SeedRefused(`${remote} is not a database on this machine, and the demo owner's TOTP secret is public. Set ALLOW_CLOUD_DB=1 to seed it deliberately (D-078).`);
   const { orgId, ids } = await upsertPeople();
   const ctx = new Map([...ids].map(([id, p]) => [id, ctxFor(orgId, demo.org.slug, p)]));
   const lead = ctx.get('p.imani')!;
