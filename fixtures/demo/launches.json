@@ -1,0 +1,1168 @@
+{
+  "illustrative": true,
+  "note": "The Phase 4 demo (PHASE-4-PLAN 4.2): four launches of the invented company Quobble & Fenn, read on the pinned day `today`. Every person, company, product and address is invented. Every expected value was derived by hand in fixtures/demo/DERIVATION.md before the seed ran; tests/launch/demo-seed.test.ts replays the events through the engines and compares, and tests/integration/launch-seed.test.ts reads the seeded launches back through the store.",
+  "today": "2027-03-08",
+  "org": {
+    "slug": "quobble-fenn",
+    "name": "Quobble & Fenn"
+  },
+  "people": [
+    {
+      "id": "p.imani",
+      "name": "Imani Castellan",
+      "email": "imani.castellan@example.com",
+      "role": "owner",
+      "persona": "launch lead"
+    },
+    {
+      "id": "p.odile",
+      "name": "Odile Varga",
+      "email": "odile.varga@example.com",
+      "role": "member",
+      "persona": "executive sponsor"
+    },
+    {
+      "id": "p.wen",
+      "name": "Wen Haskett",
+      "email": "wen.haskett@example.com",
+      "role": "member",
+      "persona": "approver"
+    },
+    {
+      "id": "p.bram",
+      "name": "Bram Oyelaran",
+      "email": "bram.oyelaran@example.com",
+      "role": "member",
+      "persona": "product marketing"
+    },
+    {
+      "id": "p.lucia",
+      "name": "Lucia Farrant",
+      "email": "lucia.farrant@example.com",
+      "role": "member",
+      "persona": "web"
+    },
+    {
+      "id": "p.dev",
+      "name": "Dev Ramaswell",
+      "email": "dev.ramaswell@example.com",
+      "role": "member",
+      "persona": "sales enablement"
+    },
+    {
+      "id": "p.ines",
+      "name": "Ines Calloway",
+      "email": "ines.calloway@example.com",
+      "role": "member",
+      "persona": "legal"
+    },
+    {
+      "id": "p.kofi",
+      "name": "Kofi Ashdown",
+      "email": "kofi.ashdown@example.com",
+      "role": "member",
+      "persona": "ops"
+    },
+    {
+      "id": "p.mara",
+      "name": "Mara Lindqvist",
+      "email": "mara.lindqvist@example.com",
+      "role": "member",
+      "persona": "comms"
+    }
+  ],
+  "launches": [
+    {
+      "key": "ready",
+      "template": "product-launch",
+      "events": [
+        {
+          "seq": 1,
+          "on": "2027-02-22",
+          "actor": "p.imani",
+          "type": "create",
+          "payload": {
+            "name": "Tindle 2 launch",
+            "kind": "product",
+            "launch_date": "2027-04-19",
+            "sponsor": "p.odile",
+            "approver": "p.wen"
+          }
+        },
+        {
+          "seq": 2,
+          "on": "2027-02-22",
+          "actor": "p.imani",
+          "type": "submit_plan",
+          "payload": {}
+        },
+        {
+          "seq": 3,
+          "on": "2027-02-23",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "pmm",
+            "role": "A",
+            "people": [
+              "p.bram"
+            ]
+          }
+        },
+        {
+          "seq": 4,
+          "on": "2027-02-23",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "web",
+            "role": "A",
+            "people": [
+              "p.lucia"
+            ]
+          }
+        },
+        {
+          "seq": 5,
+          "on": "2027-02-23",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "sales",
+            "role": "A",
+            "people": [
+              "p.dev"
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "on": "2027-02-23",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "legal",
+            "role": "A",
+            "people": [
+              "p.ines"
+            ]
+          }
+        },
+        {
+          "seq": 7,
+          "on": "2027-02-23",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "ops",
+            "role": "A",
+            "people": [
+              "p.kofi"
+            ]
+          }
+        },
+        {
+          "seq": 8,
+          "on": "2027-02-23",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "comms",
+            "role": "A",
+            "people": [
+              "p.mara"
+            ]
+          }
+        },
+        {
+          "seq": 9,
+          "on": "2027-02-24",
+          "actor": "p.imani",
+          "type": "open_readiness",
+          "payload": {}
+        },
+        {
+          "seq": 10,
+          "on": "2027-02-24",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.positioning",
+            "status": "in_progress"
+          }
+        },
+        {
+          "seq": 11,
+          "on": "2027-03-05",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.positioning",
+            "status": "done",
+            "note": "Positioning signed off by the sponsor."
+          }
+        },
+        {
+          "seq": 12,
+          "on": "2027-03-05",
+          "actor": "p.kofi",
+          "type": "update_task",
+          "payload": {
+            "task": "ops.sku_setup",
+            "status": "in_progress",
+            "remaining_days": 10
+          }
+        },
+        {
+          "seq": 13,
+          "on": "2027-03-07",
+          "actor": "p.ines",
+          "type": "update_task",
+          "payload": {
+            "task": "legal.trademark",
+            "status": "in_progress",
+            "remaining_days": 12,
+            "note": "Filing submitted; waiting on the examiner."
+          }
+        },
+        {
+          "seq": 14,
+          "on": "2027-03-07",
+          "actor": "p.lucia",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.messaging",
+            "status": "in_progress"
+          }
+        }
+      ],
+      "expect": {
+        "codes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "NOT_PERMITTED"
+        ],
+        "details": {},
+        "state": "readiness",
+        "launch_date": "2027-04-19",
+        "trail": {
+          "events": 14,
+          "applied": 13,
+          "refused": 1
+        },
+        "readiness": {
+          "overall": "ready",
+          "not_ready": [],
+          "at_risk": [],
+          "workstreams": [
+            {
+              "key": "pmm",
+              "status": "ready",
+              "done_bps": 5000,
+              "reasons": []
+            },
+            {
+              "key": "web",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "sales",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "legal",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "ops",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "comms",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            }
+          ]
+        },
+        "gates": {
+          "t30": "upcoming",
+          "t14": "upcoming",
+          "t7": "upcoming",
+          "t0": "upcoming"
+        },
+        "schedule": {
+          "earliest_launch": "2027-03-28",
+          "slack_days": 22,
+          "launch_must_move_days": 0,
+          "critical_path": [
+            "pmm.messaging",
+            "web.page_build",
+            "web.qa"
+          ],
+          "late": []
+        }
+      }
+    },
+    {
+      "key": "at_risk",
+      "template": "product-launch",
+      "events": [
+        {
+          "seq": 1,
+          "on": "2027-01-25",
+          "actor": "p.imani",
+          "type": "create",
+          "payload": {
+            "name": "Tindle 2 retail rollout",
+            "kind": "product",
+            "launch_date": "2027-03-20",
+            "sponsor": "p.odile",
+            "approver": "p.wen"
+          }
+        },
+        {
+          "seq": 2,
+          "on": "2027-01-25",
+          "actor": "p.imani",
+          "type": "submit_plan",
+          "payload": {}
+        },
+        {
+          "seq": 3,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "pmm",
+            "role": "A",
+            "people": [
+              "p.bram"
+            ]
+          }
+        },
+        {
+          "seq": 4,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "web",
+            "role": "A",
+            "people": [
+              "p.lucia"
+            ]
+          }
+        },
+        {
+          "seq": 5,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "sales",
+            "role": "A",
+            "people": [
+              "p.dev"
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "legal",
+            "role": "A",
+            "people": [
+              "p.ines"
+            ]
+          }
+        },
+        {
+          "seq": 7,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "ops",
+            "role": "A",
+            "people": [
+              "p.kofi"
+            ]
+          }
+        },
+        {
+          "seq": 8,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "comms",
+            "role": "A",
+            "people": [
+              "p.mara"
+            ]
+          }
+        },
+        {
+          "seq": 9,
+          "on": "2027-01-26",
+          "actor": "p.imani",
+          "type": "open_readiness",
+          "payload": {}
+        },
+        {
+          "seq": 10,
+          "on": "2027-02-16",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.positioning",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 11,
+          "on": "2027-02-23",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.messaging",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 12,
+          "on": "2027-02-25",
+          "actor": "p.kofi",
+          "type": "update_task",
+          "payload": {
+            "task": "ops.sku_setup",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 13,
+          "on": "2027-03-01",
+          "actor": "p.ines",
+          "type": "update_task",
+          "payload": {
+            "task": "legal.claims_review",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 14,
+          "on": "2027-03-01",
+          "actor": "p.dev",
+          "type": "update_task",
+          "payload": {
+            "task": "sales.deck",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 15,
+          "on": "2027-03-02",
+          "actor": "p.lucia",
+          "type": "update_task",
+          "payload": {
+            "task": "web.page_build",
+            "status": "in_progress",
+            "remaining_days": 3,
+            "note": "Waiting on final product shots."
+          }
+        },
+        {
+          "seq": 16,
+          "on": "2027-03-05",
+          "actor": "p.ines",
+          "type": "update_task",
+          "payload": {
+            "task": "legal.trademark",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": {
+        "codes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "details": {},
+        "state": "readiness",
+        "launch_date": "2027-03-20",
+        "trail": {
+          "events": 16,
+          "applied": 16,
+          "refused": 0
+        },
+        "readiness": {
+          "overall": "at_risk",
+          "not_ready": [],
+          "at_risk": [
+            "web"
+          ],
+          "workstreams": [
+            {
+              "key": "pmm",
+              "status": "ready",
+              "done_bps": 10000,
+              "reasons": []
+            },
+            {
+              "key": "web",
+              "status": "at_risk",
+              "done_bps": 0,
+              "reasons": [
+                {
+                  "code": "BLOCKED_DEPENDENCY",
+                  "items": [
+                    "web.qa:web.page_build"
+                  ]
+                },
+                {
+                  "code": "OVERDUE_TASK",
+                  "items": [
+                    "web.page_build"
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "sales",
+              "status": "ready",
+              "done_bps": 5000,
+              "reasons": []
+            },
+            {
+              "key": "legal",
+              "status": "ready",
+              "done_bps": 10000,
+              "reasons": []
+            },
+            {
+              "key": "ops",
+              "status": "ready",
+              "done_bps": 5000,
+              "reasons": []
+            },
+            {
+              "key": "comms",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            }
+          ]
+        },
+        "gates": {
+          "t30": "met",
+          "t14": "met",
+          "t7": "upcoming",
+          "t0": "upcoming"
+        },
+        "schedule": {
+          "earliest_launch": "2027-03-15",
+          "slack_days": 5,
+          "launch_must_move_days": 0,
+          "critical_path": [
+            "comms.press_release",
+            "comms.media_briefing"
+          ],
+          "late": [
+            {
+              "task": "comms.press_release",
+              "late_days": 1
+            },
+            {
+              "task": "web.page_build",
+              "late_days": 4
+            },
+            {
+              "task": "web.qa",
+              "late_days": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "slipping",
+      "template": "product-launch",
+      "events": [
+        {
+          "seq": 1,
+          "on": "2027-02-01",
+          "actor": "p.imani",
+          "type": "create",
+          "payload": {
+            "name": "Tindle 2 partner edition",
+            "kind": "product",
+            "launch_date": "2027-03-28",
+            "sponsor": "p.odile",
+            "approver": "p.wen"
+          }
+        },
+        {
+          "seq": 2,
+          "on": "2027-02-01",
+          "actor": "p.imani",
+          "type": "submit_plan",
+          "payload": {}
+        },
+        {
+          "seq": 3,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "pmm",
+            "role": "A",
+            "people": [
+              "p.bram"
+            ]
+          }
+        },
+        {
+          "seq": 4,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "web",
+            "role": "A",
+            "people": [
+              "p.lucia"
+            ]
+          }
+        },
+        {
+          "seq": 5,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "sales",
+            "role": "A",
+            "people": [
+              "p.dev"
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "legal",
+            "role": "A",
+            "people": [
+              "p.ines"
+            ]
+          }
+        },
+        {
+          "seq": 7,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "ops",
+            "role": "A",
+            "people": [
+              "p.kofi"
+            ]
+          }
+        },
+        {
+          "seq": 8,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "comms",
+            "role": "A",
+            "people": [
+              "p.mara"
+            ]
+          }
+        },
+        {
+          "seq": 9,
+          "on": "2027-02-02",
+          "actor": "p.imani",
+          "type": "open_readiness",
+          "payload": {}
+        },
+        {
+          "seq": 10,
+          "on": "2027-02-03",
+          "actor": "p.ines",
+          "type": "update_task",
+          "payload": {
+            "task": "legal.trademark",
+            "status": "in_progress"
+          }
+        },
+        {
+          "seq": 11,
+          "on": "2027-02-24",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.positioning",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 12,
+          "on": "2027-03-03",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.messaging",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 13,
+          "on": "2027-03-05",
+          "actor": "p.kofi",
+          "type": "update_task",
+          "payload": {
+            "task": "ops.sku_setup",
+            "status": "done"
+          }
+        },
+        {
+          "seq": 14,
+          "on": "2027-03-05",
+          "actor": "p.lucia",
+          "type": "update_task",
+          "payload": {
+            "task": "web.page_build",
+            "status": "in_progress",
+            "remaining_days": 6
+          }
+        },
+        {
+          "seq": 15,
+          "on": "2027-03-07",
+          "actor": "p.ines",
+          "type": "update_task",
+          "payload": {
+            "task": "legal.claims_review",
+            "status": "in_progress",
+            "remaining_days": 2
+          }
+        },
+        {
+          "seq": 16,
+          "on": "2027-03-07",
+          "actor": "p.dev",
+          "type": "update_task",
+          "payload": {
+            "task": "sales.deck",
+            "status": "in_progress",
+            "remaining_days": 2
+          }
+        },
+        {
+          "seq": 17,
+          "on": "2027-03-07",
+          "actor": "p.ines",
+          "type": "update_task",
+          "payload": {
+            "task": "legal.trademark",
+            "remaining_days": 25,
+            "note": "The examiner raised an objection; the filing needs a reply before registration."
+          }
+        }
+      ],
+      "expect": {
+        "codes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "details": {},
+        "state": "readiness",
+        "launch_date": "2027-03-28",
+        "trail": {
+          "events": 17,
+          "applied": 17,
+          "refused": 0
+        },
+        "readiness": {
+          "overall": "ready",
+          "not_ready": [],
+          "at_risk": [],
+          "workstreams": [
+            {
+              "key": "pmm",
+              "status": "ready",
+              "done_bps": 10000,
+              "reasons": []
+            },
+            {
+              "key": "web",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "sales",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "legal",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            },
+            {
+              "key": "ops",
+              "status": "ready",
+              "done_bps": 5000,
+              "reasons": []
+            },
+            {
+              "key": "comms",
+              "status": "ready",
+              "done_bps": 0,
+              "reasons": []
+            }
+          ]
+        },
+        "gates": {
+          "t30": "met",
+          "t14": "upcoming",
+          "t7": "upcoming",
+          "t0": "upcoming"
+        },
+        "schedule": {
+          "earliest_launch": "2027-04-02",
+          "slack_days": -5,
+          "launch_must_move_days": 5,
+          "critical_path": [
+            "legal.trademark"
+          ],
+          "late": [
+            {
+              "task": "legal.trademark",
+              "late_days": 18
+            }
+          ]
+        },
+        "slip": {
+          "change": {
+            "kind": "launch_date",
+            "date": "2027-04-02"
+          },
+          "moved": [],
+          "gates_moved": [
+            {
+              "gate": "t30",
+              "from": "2027-02-26",
+              "to": "2027-03-03"
+            },
+            {
+              "gate": "t14",
+              "from": "2027-03-14",
+              "to": "2027-03-19"
+            },
+            {
+              "gate": "t7",
+              "from": "2027-03-21",
+              "to": "2027-03-26"
+            },
+            {
+              "gate": "t0",
+              "from": "2027-03-28",
+              "to": "2027-04-02"
+            }
+          ],
+          "earliest_launch": "2027-04-02",
+          "slack_days": 0,
+          "launch_must_move_days": 0,
+          "critical_path": [
+            "legal.trademark"
+          ],
+          "late": [
+            {
+              "task": "legal.trademark",
+              "late_days": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "meeting",
+      "template": "mini-launch",
+      "events": [
+        {
+          "seq": 1,
+          "on": "2027-02-08",
+          "actor": "p.imani",
+          "type": "create",
+          "payload": {
+            "name": "Tindle 2 holiday bundle",
+            "kind": "campaign",
+            "launch_date": "2027-03-11",
+            "sponsor": "p.odile",
+            "approver": "p.wen"
+          }
+        },
+        {
+          "seq": 2,
+          "on": "2027-02-08",
+          "actor": "p.imani",
+          "type": "submit_plan",
+          "payload": {}
+        },
+        {
+          "seq": 3,
+          "on": "2027-02-09",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "pmm",
+            "role": "A",
+            "people": [
+              "p.bram"
+            ]
+          }
+        },
+        {
+          "seq": 4,
+          "on": "2027-02-09",
+          "actor": "p.imani",
+          "type": "set_raci",
+          "payload": {
+            "workstream": "legal",
+            "role": "A",
+            "people": [
+              "p.ines"
+            ]
+          }
+        },
+        {
+          "seq": 5,
+          "on": "2027-02-09",
+          "actor": "p.imani",
+          "type": "open_readiness",
+          "payload": {}
+        },
+        {
+          "seq": 6,
+          "on": "2027-03-01",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.brief",
+            "status": "in_progress"
+          }
+        },
+        {
+          "seq": 7,
+          "on": "2027-03-05",
+          "actor": "p.bram",
+          "type": "update_task",
+          "payload": {
+            "task": "pmm.brief",
+            "remaining_days": 2,
+            "note": "Waiting on final pricing from finance."
+          }
+        },
+        {
+          "seq": 8,
+          "on": "2027-03-08",
+          "actor": "p.imani",
+          "type": "open_decision",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "on": "2027-03-08",
+          "actor": "p.bram",
+          "type": "vote",
+          "payload": {
+            "workstream": "pmm",
+            "vote": "go_with_conditions",
+            "reason": "The brief still needs the final pricing line."
+          }
+        },
+        {
+          "seq": 10,
+          "on": "2027-03-08",
+          "actor": "p.ines",
+          "type": "vote",
+          "payload": {
+            "workstream": "legal",
+            "vote": "go"
+          }
+        },
+        {
+          "seq": 11,
+          "on": "2027-03-08",
+          "actor": "p.wen",
+          "type": "decide",
+          "payload": {
+            "outcome": "go",
+            "reason": "The retail partner fixed the bundle date."
+          }
+        }
+      ],
+      "expect": {
+        "codes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "OK",
+          "PRECONDITION_FAILED"
+        ],
+        "details": {
+          "11": [
+            {
+              "code": "CONDITIONS_REQUIRED",
+              "items": []
+            },
+            {
+              "code": "OVERRIDE_REASON_REQUIRED",
+              "items": []
+            }
+          ]
+        },
+        "state": "decision",
+        "launch_date": "2027-03-11",
+        "trail": {
+          "events": 11,
+          "applied": 10,
+          "refused": 1
+        },
+        "readiness": {
+          "overall": "not_ready",
+          "not_ready": [
+            "pmm"
+          ],
+          "at_risk": [
+            "legal"
+          ],
+          "workstreams": [
+            {
+              "key": "pmm",
+              "status": "not_ready",
+              "done_bps": 0,
+              "reasons": [
+                {
+                  "code": "OVERDUE_CRITICAL",
+                  "items": [
+                    "pmm.brief"
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "legal",
+              "status": "at_risk",
+              "done_bps": 0,
+              "reasons": [
+                {
+                  "code": "BLOCKED_DEPENDENCY",
+                  "items": [
+                    "legal.review:pmm.brief"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "gates": {
+          "g2": "upcoming"
+        },
+        "schedule": {
+          "earliest_launch": "2027-03-12",
+          "slack_days": -1,
+          "launch_must_move_days": 1,
+          "critical_path": [
+            "pmm.brief",
+            "legal.review"
+          ],
+          "late": [
+            {
+              "task": "pmm.brief",
+              "late_days": 3
+            },
+            {
+              "task": "legal.review",
+              "late_days": 2
+            }
+          ]
+        },
+        "votes": {
+          "pmm": "go_with_conditions",
+          "legal": "go"
+        }
+      }
+    }
+  ]
+}
