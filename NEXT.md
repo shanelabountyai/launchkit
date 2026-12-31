@@ -1,5 +1,17 @@
 # NEXT
 
+## ▶ 2026-12-30 (cloud, scheduled, unattended): independent pre-merge review of draft PR #5 (`phase-4` → `main`). **Ready for Shane to merge once CI is green on the last head.** No migration. Not deployed.
+
+Reviewed `3d302a5` with a fresh agent (diff, PR body, `CLAUDE.md`, PHASE-4-PLAN): **0 must-fix, 2 should-fix (both fixed), 5 nice.** It re-derived all 4 demo launches with its own script from the PRD: every value equalled `expect`. The workflow change is exactly one line, `npm run launch:demo`.
+
+- **Fixed:** `seed:launch` now refuses any database not on this machine, not only the three cloud hosts the template's guard names (D-078; `tests/launch/seed-local-db.test.ts`, 16 tests, failed first). Tests for the seed's offset and half-seeded refusals (3 tests in `launch-seed.test.ts`). DEMO.md no longer says nothing else can delete an event. A timing failure in the axe e2e (D-080).
+- **Open, with options:** D-079 (the seed writes its people before checking the org; a hand-made launch with a demo name; two commands missing from `CLAUDE.md`), D-071 (demo fixture outside the manifest).
+- **Gate, this cloud session:** `npm ci` exit 1 (`prisma generate`, `binaries.prisma.sh` 403; no stub, D-052) · `lint` 0 (0 errors, 1 template warning) · `typecheck` 2 (192 errors, as on `main`, all from the missing client) · `npm test` 1 (`43 failed | 15 passed (58)` files, `1094 passed`; the failures need the client) · `build` 1 (missing client) · `test:launch` 0 (`1001 passed`) · `launch:eval` 0 (36 match, 0 differ) · `launch:demo` 0 (4 match, 0 differ) · `launch:lint` 0 · `fixtures:check` 0 (9 files) · `foundation:drift` 0 (clean).
+- **CI at `67ced8c`** (run 52886037928): `modules-removed` success; `ci (off)` failed on attempt 1 (the axe timing above) and succeeded on attempt 2, which this run did not start: vitest `1420 passed | 25 skipped`, `launch-seed` 9/9, Playwright `19 passed`. The head after it is in the PR comment.
+- **Not verified:** the interface was not rendered in this session (no client here); the RLS enforce leg; a screen reader.
+- **You:** merge PR #5 (no migration; nothing deploys from it as far as `CLAUDE.md` records).
+- **You:** answer D-079 and D-071, or leave the defaults.
+
 ## ▶ 2026-12-20 (cloud, scheduled, unattended): Phase 4 built on `phase-4` (draft PR #5 → `main`). Demo seed, e2e and closeout. **Stopped after step 4.7. No migration, no dependency, no template file. Not deployed.**
 
 A re-run: the 2026-12-17 Phase 4 run ended after about 20 seconds with no branch or PR. Start conditions held (D-069): CI on `main` `2229b13` succeeded (run 49656823513: vitest `1387 passed | 25 skipped`, Playwright `18 passed`); `foundation:status` printed `current v1.7.0, latest v1.7.0` and `git ls-remote --tags` on saas-foundation lists v1.7.0 as its newest tag. Model: `claude-opus-5-5` (Shane chose Opus).
