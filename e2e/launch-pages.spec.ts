@@ -25,6 +25,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       // Status as words: every pill's word is in the DOM, the glyph is hidden from assistive technology.
       for (const pill of await p.locator('[data-status]').all()) expect((await pill.innerText()).replace(/^[●◐▲○✓–]\s*/, '')).toMatch(/[A-Za-z]/);
       await p.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true });
+      await expect(p, `${name}: document title`).toHaveTitle(/\S/); // after a form's refresh the title can lag the page (D-080)
       expect.soft(await axe(p), name).toEqual([]);
     };
 
